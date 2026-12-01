@@ -17,7 +17,7 @@ export function initConcierge({ mobile = false, greetingDelay = 0 } = {}) {
     input.dataset.short = "輸入門市查詢…";
     sendBtn.setAttribute("aria-label", "準備 WhatsApp 查詢");
     stage.setAttribute("aria-label", "1314 門市查詢");
-    $(".stage__note").replaceChildren("門市查詢經 ", $(".stage__note a"), " 跟進。");
+    $(".stage__note").replaceChildren(mobile ? "此預覽會準備 WhatsApp 草稿，由你確認後發送給 " : "門市查詢經 ", $(".stage__note a"), mobile ? "。" : " 跟進。");
   }
 
   // 窄螢幕用較短的提示文字，避免換行被裁切

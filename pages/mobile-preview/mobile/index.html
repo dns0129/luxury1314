@@ -47,15 +47,6 @@
       <div id="mobileDetail"></div>
     </section>
 
-    <section data-screen="concierge" id="concierge" class="inset pane chat-pane" hidden>
-      <div class="row-heading"><h1 id="chatTitle">門市小助手</h1><button type="button" id="newChat" class="text-link" hidden>新對話</button></div>
-      <div class="chat-intro"><img src="../img/ai-mark.svg" alt="" width="64" height="64"><p id="greeting"><span class="sr-only" id="greetingFull"></span><span aria-hidden="true" id="greetingTyped"></span></p></div>
-      <div class="chips" id="chips"><button type="button">有咩新貨推介？</button><button type="button">點樣寄賣手袋？</button><button type="button">門市地址同營業時間</button></div>
-      <div id="chatLog" class="chat-log" aria-live="polite" hidden></div>
-      <form id="chatForm" class="composer"><label class="sr-only" for="chatInput">輸入查詢</label><textarea id="chatInput" rows="1" maxlength="1500" enterkeyhint="send" placeholder="輸入想問的問題…" data-short="輸入想問的問題…"></textarea><button id="sendBtn" type="submit" aria-label="發送" disabled><svg aria-hidden="true"><use href="./icons.svg#send"/></svg></button></form>
-      <p class="stage__note fine">對話會由店舖記錄及跟進。AI 回覆僅供參考，價錢及現貨請向 <a class="nav__wa" href="https://wa.me/85294177866" target="_blank" rel="noopener">WhatsApp 真人客服</a> 確認。</p>
-    </section>
-
     <section data-screen="boutique" id="boutique" class="inset pane" hidden>
       <h1>尖沙咀門市</h1>
       <div class="store-card">
@@ -97,9 +88,33 @@
   <nav class="dock" aria-label="手機主選單">
     <a href="#top" data-tab="top" aria-current="page"><svg aria-hidden="true"><use href="./icons.svg#home"/></svg>首頁</a>
     <a href="#edit" data-tab="edit"><svg aria-hidden="true"><use href="./icons.svg#bag"/></svg>選包</a>
-    <a href="#concierge" data-tab="concierge"><svg aria-hidden="true"><use href="./icons.svg#message"/></svg>查詢</a>
     <a href="#boutique" data-tab="boutique"><svg aria-hidden="true"><use href="./icons.svg#pin"/></svg>門市</a>
   </nav>
+  <button id="advisorLauncher" class="advisor-launcher" type="button" aria-label="開啟 AI 顧問" aria-haspopup="dialog" aria-controls="concierge" aria-expanded="false">
+    <span class="advisor-orb"><img src="../img/ai-mark.svg" alt="" width="48" height="48"></span>
+    <span class="advisor-label">AI 顧問</span>
+  </button>
+  <dialog id="concierge" class="advisor-sheet" aria-labelledby="chatTitle">
+    <header class="advisor-head">
+      <img src="../img/ai-mark.svg" alt="" width="38" height="38">
+      <h2 id="chatTitle">1314 AI 顧問</h2>
+      <button type="button" id="newChat" hidden>新對話</button>
+      <button type="button" id="closeAdvisor" aria-label="收起對話" autofocus>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg>
+      </button>
+    </header>
+    <div class="advisor-conversation">
+      <div class="advisor-welcome">
+        <p id="greeting"><span class="sr-only" id="greetingFull"></span><span aria-hidden="true" id="greetingTyped"></span></p>
+        <div class="chips" id="chips"><button type="button">有咩新貨推介？</button><button type="button">點樣寄賣手袋？</button><button type="button">門市地址同營業時間</button></div>
+      </div>
+      <div id="chatLog" class="chat-log" role="log" aria-label="對話記錄" aria-live="polite" hidden></div>
+    </div>
+    <div class="advisor-compose">
+      <form id="chatForm" class="composer"><label class="sr-only" for="chatInput">輸入查詢</label><textarea id="chatInput" rows="1" maxlength="1500" enterkeyhint="send" placeholder="輸入想問的問題…" data-short="輸入想問的問題…"></textarea><button id="sendBtn" type="submit" aria-label="發送" disabled><svg aria-hidden="true"><use href="./icons.svg#send"/></svg></button></form>
+      <p class="stage__note fine">對話會由店舖記錄及跟進。AI 回覆僅供參考，價錢及現貨請向 <a class="nav__wa" href="https://wa.me/85294177866" target="_blank" rel="noopener">WhatsApp 真人客服</a> 確認。</p>
+    </div>
+  </dialog>
   <dialog id="catalogDialog" class="catalog-dialog" aria-labelledby="catalogDialogTitle">
     <div class="catalog-dialog__head">
       <h2 id="catalogDialogTitle">門市跟進</h2>
