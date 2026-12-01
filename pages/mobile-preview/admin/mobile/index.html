@@ -1,0 +1,38 @@
+<!doctype html>
+<html data-pages-preview lang="zh-Hant-HK" class="staff-phone">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex,nofollow" />
+  <meta name="theme-color" content="#fbf6f4" />
+  <script src="../../device-entry.js"></script>
+  <title>1314 Luxury · 門市工作台</title>
+  <link rel="icon" href="../../img/ai-mark.svg" />
+  <link rel="stylesheet" href="../admin.css" />
+  <link rel="stylesheet" href="./mobile.css" />
+  <script type="module" src="./home.js"></script>
+</head>
+<body>
+  <header class="staff-mast"><a href="../../" class="staff-brand" aria-label="1314 Luxury 品牌網站">1314 <i>Luxury</i></a><span id="identity"></span></header>
+  <main class="staff-home">
+    <p id="connectionStatus" role="status">正在開啟工作台…</p>
+    <section id="staffLogin" hidden>
+      <img class="staff-seal" src="../../img/ai-mark.svg" alt="" width="60" height="60" />
+      <h1>登入門市工作台</h1>
+      <form id="staffForm">
+        <label for="staffAccount">帳號</label><input id="staffAccount" name="username" required autocomplete="username" autocapitalize="none" spellcheck="false" />
+        <label for="staffPassword">密碼</label><input id="staffPassword" name="password" required type="password" autocomplete="current-password" />
+        <p id="staffError" class="field-error" role="alert"></p>
+        <button class="button primary" id="staffSubmit">登入</button>
+      </form>
+      <a class="staff-site" href="../../">返回品牌網站 ↗</a>
+    </section>
+    <section id="staffDesk" hidden>
+      <h1>門市工作台</h1>
+      <div class="desk-pair" id="dailyTasks"></div>
+      <nav class="desk-menu" id="ownerTasks" aria-label="店舖管理" hidden></nav>
+      <div class="staff-account"><a class="staff-site" href="../../">品牌網站 ↗</a><button type="button" id="staffLogout" hidden>登出</button></div>
+    </section>
+  </main>
+</body>
+</html>

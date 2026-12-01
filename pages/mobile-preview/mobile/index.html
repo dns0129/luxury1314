@@ -1,0 +1,126 @@
+<!doctype html>
+<html data-pages-preview lang="zh-Hant-HK">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#fbf8f6">
+  <meta name="description" content="1314 Luxury 尖沙咀門市。按品牌或貨號選購二手名牌手袋，查詢寄賣、收購及預約到店。">
+  <title>1314 Luxury｜手機選物店</title>
+  <link rel="icon" href="../img/ai-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../typography.css">
+  <link rel="stylesheet" href="./mobile.css">
+  <link rel="stylesheet" href="../catalog-requests.css" />
+</head>
+<body>
+  <main>
+    <section data-screen="top" id="top">
+      <div class="cover">
+        <img class="cover-photo" src="../img/kelly-3.jpg" alt="" width="821" height="1000" fetchpriority="high">
+        <div class="cover-copy">
+          <h1>精選<br>二手手袋</h1>
+          <a class="cover-link" href="#edit">瀏覽手袋<svg aria-hidden="true"><use href="./icons.svg#arrow"/></svg></a>
+        </div>
+      </div>
+      <nav class="quick-links" aria-label="門市服務">
+        <a href="#services"><svg aria-hidden="true"><use href="./icons.svg#tag"/></svg>寄賣與收購</a>
+        <a href="#boutique"><svg aria-hidden="true"><use href="./icons.svg#pin"/></svg>到店睇貨</a>
+      </nav>
+      <section class="home-collection inset">
+        <div class="row-heading"><h2>門市選物</h2><a href="#edit" class="text-link">查看全部<svg aria-hidden="true"><use href="./icons.svg#arrow"/></svg></a></div>
+        <div class="bag-grid" id="homeProducts"><p role="status">正在讀取商品…</p></div>
+      </section>
+      <a class="home-store inset" href="#boutique"><span><b>尖沙咀門市</b><small>北京道 57 號 · 國都大廈 803 室</small></span><svg aria-hidden="true"><use href="./icons.svg#arrow"/></svg></a>
+    </section>
+
+    <section data-screen="edit" id="edit" class="inset pane" hidden>
+      <h1>手袋目錄</h1>
+      <label class="search-field"><svg aria-hidden="true"><use href="./icons.svg#search"/></svg><input id="catalogSearch" type="search" placeholder="搜尋貨號、品牌或款式" aria-label="搜尋貨號、品牌或款式" enterkeyhint="search"></label>
+      <div id="catalogBrands" class="brand-filters" role="group" aria-label="按品牌篩選"></div>
+      <p class="fine">價錢及現貨以門市確認為準。</p>
+      <div class="catalog-status"><span id="catalogNotice" role="status">正在讀取商品…</span><button id="retryCatalog" class="text-link" type="button" hidden>重新載入</button></div>
+      <div id="products" class="bag-grid"></div>
+      <button type="button" id="checkRequests" class="wide-link">查詢補圖及預約進度<svg aria-hidden="true"><use href="./icons.svg#arrow"/></svg></button>
+      <a class="wide-link" href="https://www.instagram.com/1314luxury_forlady/" target="_blank" rel="noopener">Instagram 睇更多新貨<span aria-hidden="true">↗</span></a>
+    </section>
+    <section data-screen="item" class="pane item-pane" hidden>
+      <a href="#edit" class="back-link" id="backToBags"><svg aria-hidden="true"><use href="./icons.svg#back"/></svg>返回選物</a>
+      <div id="mobileDetail"></div>
+    </section>
+
+    <section data-screen="concierge" id="concierge" class="inset pane chat-pane" hidden>
+      <div class="row-heading"><h1 id="chatTitle">門市小助手</h1><button type="button" id="newChat" class="text-link" hidden>新對話</button></div>
+      <div class="chat-intro"><img src="../img/ai-mark.svg" alt="" width="64" height="64"><p id="greeting"><span class="sr-only" id="greetingFull"></span><span aria-hidden="true" id="greetingTyped"></span></p></div>
+      <div class="chips" id="chips"><button type="button">有咩新貨推介？</button><button type="button">點樣寄賣手袋？</button><button type="button">門市地址同營業時間</button></div>
+      <div id="chatLog" class="chat-log" aria-live="polite" hidden></div>
+      <form id="chatForm" class="composer"><label class="sr-only" for="chatInput">輸入查詢</label><textarea id="chatInput" rows="1" maxlength="1500" enterkeyhint="send" placeholder="輸入想問的問題…" data-short="輸入想問的問題…"></textarea><button id="sendBtn" type="submit" aria-label="發送" disabled><svg aria-hidden="true"><use href="./icons.svg#send"/></svg></button></form>
+      <p class="stage__note fine">對話會由店舖記錄及跟進。AI 回覆僅供參考，價錢及現貨請向 <a class="nav__wa" href="https://wa.me/85294177866" target="_blank" rel="noopener">WhatsApp 真人客服</a> 確認。</p>
+    </section>
+
+    <section data-screen="boutique" id="boutique" class="inset pane" hidden>
+      <h1>尖沙咀門市</h1>
+      <div class="store-card">
+        <svg class="store-pin" aria-hidden="true"><use href="./icons.svg#pin"/></svg>
+        <p class="store-address">北京道 57 號<br>國都大廈 803 室</p>
+        <p>港鐵尖沙咀站 H 出口 · 國際廣場對面</p>
+        <a class="cover-link" href="https://www.google.com/maps/search/?api=1&amp;query=尖沙咀北京道57號國都大廈" target="_blank" rel="noopener">開啟地圖導航<span aria-hidden="true">↗</span></a>
+      </div>
+      <dl class="store-facts"><dt>營業時間</dt><dd>星期一至六<br>12:00 – 20:00</dd><dt>WhatsApp</dt><dd><a href="https://wa.me/85294177866" target="_blank" rel="noopener">+852 9417 7866</a></dd></dl>
+      <a class="button-primary" href="https://wa.me/85294177866?text=你好，我想預約到門市睇貨" target="_blank" rel="noopener">WhatsApp 預約到店</a>
+      <a class="wide-link" href="#services">寄賣、收購及代購服務<svg aria-hidden="true"><use href="./icons.svg#arrow"/></svg></a>
+      <a class="wide-link" href="#live">門市直播<svg aria-hidden="true"><use href="./icons.svg#arrow"/></svg></a>
+      <a class="wide-link" href="#maison">認識 1314 Luxury<svg aria-hidden="true"><use href="./icons.svg#arrow"/></svg></a>
+    </section>
+    <section data-screen="services" id="services" class="inset pane" hidden>
+      <a class="back-link" href="#boutique"><svg aria-hidden="true"><use href="./icons.svg#back"/></svg>門市</a>
+      <h1>寄賣與門市服務</h1>
+      <div class="service"><h2>二手寄賣</h2><p>將閒置手袋交託門市，透過實體店與社交平台為手袋尋找新主人。</p><a class="text-link" href="https://wa.me/85294177866?text=你好，我想寄賣手袋" target="_blank" rel="noopener">查詢寄賣 ↗</a></div>
+      <div class="service"><h2>名牌收購</h2><ol><li>WhatsApp 傳送手袋相片</li><li>同事初步報價</li><li>到門市驗貨，再確認寄賣或收購</li></ol><a class="text-link" href="https://wa.me/85294177866?text=你好，我想查詢名牌收購" target="_blank" rel="noopener">查詢收購 ↗</a></div>
+      <div class="service"><h2>歐洲名牌代購</h2><p>駐歐團隊直接入貨，可向門市查詢經典款式與當季新品。</p><a class="text-link" href="https://wa.me/85294177866?text=你好，我想查詢歐洲代購" target="_blank" rel="noopener">查詢代購 ↗</a></div>
+      <a class="wide-link" href="#boutique">到門市驗貨<svg aria-hidden="true"><use href="./icons.svg#arrow"/></svg></a>
+    </section>
+    <section data-screen="maison" id="maison" class="inset pane" hidden>
+      <a class="back-link" href="#boutique"><svg aria-hidden="true"><use href="./icons.svg#back"/></svg>門市</a>
+      <h1>關於 1314 Luxury</h1><div class="service"><img class="about-mark" src="../img/logo.jpg" width="85" height="85" alt="1314 Luxury 門市招牌"><p>1314 Luxury 由創辦人棋棋 Kaki 主理。團隊於尖沙咀設持牌實體店，提供歐洲名牌代購、二手寄賣及收購服務。</p><p>正牌正貨商標™ 認證商戶，提供全球寄送與門市面交。</p></div>
+      <a class="wide-link" href="https://www.instagram.com/kakichau_1009/" target="_blank" rel="noopener">創辦人 Kaki Chau<span aria-hidden="true">↗</span></a>
+      <a class="wide-link" href="https://www.instagram.com/1314luxury_forlady/" target="_blank" rel="noopener">門市 Instagram<span aria-hidden="true">↗</span></a>
+      <a class="wide-link" href="https://www.threads.com/@1314luxury_preowned" target="_blank" rel="noopener">門市 Threads<span aria-hidden="true">↗</span></a>
+    </section>
+    <section data-screen="live" id="live" class="inset pane" hidden>
+      <h1>門市直播</h1>
+      <p class="live-status" id="liveStatus"><span>可到 Facebook 查閱直播及重溫。</span></p>
+      <div class="player" id="player"><button type="button" id="playerPoster"><svg aria-hidden="true"><use href="./icons.svg#play"/></svg><b id="playerLabel">進入 Facebook 直播間</b><small>按下後載入 Facebook 影片</small></button></div>
+      <a class="wide-link" id="liveGo" href="https://www.facebook.com/1314LuxuryForLady/live_videos" target="_blank" rel="noopener"><span>進入 Facebook 直播間</span><span aria-hidden="true">↗</span></a>
+      <ol class="replays" id="replays" aria-label="最近直播重溫"></ol>
+      <a class="wide-link" href="https://wa.me/85294177866?text=你好，下次開直播可以通知我嗎？" target="_blank" rel="noopener">查詢開播通知<span aria-hidden="true">↗</span></a>
+    </section>
+  </main>
+  <nav class="dock" aria-label="手機主選單">
+    <a href="#top" data-tab="top" aria-current="page"><svg aria-hidden="true"><use href="./icons.svg#home"/></svg>首頁</a>
+    <a href="#edit" data-tab="edit"><svg aria-hidden="true"><use href="./icons.svg#bag"/></svg>選包</a>
+    <a href="#concierge" data-tab="concierge"><svg aria-hidden="true"><use href="./icons.svg#message"/></svg>查詢</a>
+    <a href="#boutique" data-tab="boutique"><svg aria-hidden="true"><use href="./icons.svg#pin"/></svg>門市</a>
+  </nav>
+  <dialog id="catalogDialog" class="catalog-dialog" aria-labelledby="catalogDialogTitle">
+    <div class="catalog-dialog__head">
+      <h2 id="catalogDialogTitle">門市跟進</h2>
+      <button type="button" id="closeCatalogDialog" class="catalog-close" aria-label="關閉視窗">×</button>
+    </div>
+    <p id="requestProduct" class="request-product" hidden></p>
+    <form id="requestForm" hidden>
+      <label id="timeField" hidden>期望到店時間（香港）
+        <input id="requestTime" type="datetime-local" />
+      </label>
+      <label><span id="requestNoteLabel">備註（選填）</span>
+        <textarea id="requestNote" rows="3" maxlength="1000"></textarea>
+      </label>
+      <p class="request-help" id="requestHelp"></p>
+      <button type="submit" class="btn" id="submitRequest"><span>提交申請</span></button>
+    </form>
+    <p id="requestFeedback" role="status" tabindex="-1" hidden></p>
+    <div id="requestList"></div>
+    <button type="button" id="refreshRequests" class="line-link" hidden>更新進度</button>
+  </dialog>
+  <noscript><p>請開啟 JavaScript 以瀏覽商品，或 <a href="https://wa.me/85294177866">WhatsApp 聯絡門市</a>。</p></noscript>
+  <script type="module" src="./mobile.js"></script>
+</body>
+</html>

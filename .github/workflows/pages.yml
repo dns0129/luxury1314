@@ -23,7 +23,9 @@ jobs:
       - name: Build public site
         env:
           REPOSITORY_NAME: ${{ github.event.repository.name }}
-        run: node scripts/build-pages.mjs "/$REPOSITORY_NAME"
+        run: |
+          node scripts/build-pages.mjs "/$REPOSITORY_NAME"
+          node scripts/build-mobile-preview.mjs "/$REPOSITORY_NAME"
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site

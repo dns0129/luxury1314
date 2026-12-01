@@ -1,0 +1,32 @@
+@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500;600&family=Noto+Sans+TC:wght@300;400;500;600&family=Noto+Serif+TC:wght@400;500;600&display=swap");
+
+/* 沿用品牌原版的內文、中文標題與西文展示字體。 */
+:root {
+  --font-ui: "Jost", "Noto Sans TC", "PingFang TC", system-ui, sans-serif;
+  --font-heading: "Noto Serif TC", "Songti TC", serif;
+  --font-brand: "Cormorant Garamond", "Noto Serif TC", serif;
+  --type-section: clamp(2rem, 4.4vw, 3.4rem);
+  --type-caption: 0.75rem;
+  --type-heading-weight: 500;
+  --type-heading-spacing: 0.015em;
+  --type-body-leading: 1.65;
+}
+
+body {
+  font-family: var(--font-ui);
+  line-height: var(--type-body-leading);
+  -webkit-font-smoothing: antialiased;
+}
+
+:where(button, input, select, textarea, dialog) {
+  font-family: inherit;
+}
+
+:where(h1, h2, h3, legend) {
+  letter-spacing: var(--type-heading-spacing);
+  overflow-wrap: break-word;
+}
+
+:where(.product__price, .stock-prices dd, .metric strong, time) {
+  font-variant-numeric: tabular-nums;
+}

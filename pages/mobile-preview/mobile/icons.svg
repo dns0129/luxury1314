@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <symbol id="home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="bag" viewBox="0 0 24 24"><path d="M5 8h14l1.2 12.1a1 1 0 0 1-1 1H4.8a1 1 0 0 1-1-1zM8.5 9V6a3.5 3.5 0 0 1 7 0v3"/></symbol>
+  <symbol id="message" viewBox="0 0 24 24"><path d="M20.5 14a4 4 0 0 1-4 4H9l-5.5 3V7a4 4 0 0 1 4-4h9a4 4 0 0 1 4 4z"/><path d="M8 8.5h8m-8 4h5"/></symbol>
+  <symbol id="pin" viewBox="0 0 24 24"><path d="M19.5 10c0 5.5-7.5 11-7.5 11s-7.5-5.5-7.5-11a7.5 7.5 0 0 1 15 0z"/><circle cx="12" cy="10" r="2.6"/></symbol>
+  <symbol id="tag" viewBox="0 0 24 24"><path d="M3 4v7l9 9a1.5 1.5 0 0 0 2 0l6-6a1.5 1.5 0 0 0 0-2l-9-9H4a1 1 0 0 0-1 1z"/><circle cx="7.5" cy="7.5" r=".9"/></symbol>
+  <symbol id="video" viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="13" height="13" rx="3"/><path d="m15.5 10 5.5-3v10l-5.5-3"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+  <symbol id="back" viewBox="0 0 24 24"><path d="m14.5 5-7 7 7 7"/></symbol>
+  <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+  <symbol id="send" viewBox="0 0 24 24"><path d="M12 20V4m-6 6 6-6 6 6"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"/></symbol>
+</svg>

@@ -1,0 +1,77 @@
+.intake-sheet {
+  width: min(620px, 94vw);
+  max-height: min(92dvh, 900px);
+  padding: 0;
+  overscroll-behavior: contain;
+}
+body:has(.intake-sheet[open]) { overflow: hidden; }
+.sheet-head, .sheet-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 24px;
+  background: var(--white);
+}
+.sheet-head { border-bottom: 1px solid var(--line); }
+.sheet-head small { font: 500 12px var(--font-ui); color: var(--rose-deep); letter-spacing: .06em; }
+.sheet-head h2 { font: 500 24px var(--font-heading); }
+.sheet-close { font: 28px var(--font-brand); border: 1px solid var(--line); border-radius: 50%; height: 44px; width: 44px; }
+.sheet-body { padding: 0 24px; }
+.intake-section { border: 0; border-bottom: 1px solid var(--line); margin: 0; padding: 0 0 18px; min-width: 0; }
+.intake-section legend { padding: 19px 0 4px; font: 500 17px var(--font-heading); }
+.section-note, .toggle-line small, .record-state { display: block; color: var(--muted); font-size: 12px; line-height: 1.6; }
+.capture-actions, .evidence-pickers, .record-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.file-action, .record-button {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  min-height: 44px; padding: 7px 14px; margin: 0; border: 1px solid var(--line);
+  border-radius: 8px; color: var(--plum); background: var(--white); font: 500 13px var(--font-ui); cursor: pointer;
+}
+.capture-actions .file-action:first-child { background: var(--paper-2); border-color: var(--blush); }
+.file-action input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.file-action:focus-within, :is(.intake-sheet, #intakeRecord) :focus-visible { outline: 2px solid var(--rose-deep); outline-offset: 2px; }
+.quick-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; margin-top: 8px; }
+.quick-fields label, .finance-fields label { display: grid; gap: 4px; font-size: 13px; margin: 0; }
+.intake-sheet input:not([type=checkbox]), .intake-sheet select, .intake-sheet textarea { font-size: 16px; min-width: 0; }
+.extra-fields summary { cursor: pointer; min-height: 44px; padding-top: 13px; color: var(--muted); font-size: 13px; }
+.toggle-line { display: flex; align-items: flex-start; gap: 9px; margin: 12px 0 0; padding: 10px; border-radius: 8px; background: var(--paper); }
+.toggle-line input { flex: none; width: 18px; height: 18px; margin-top: 3px; accent-color: var(--rose-deep); }
+.toggle-line strong { font-size: 14px; font-weight: 500; }
+.photo-strip { display: flex; overflow-x: auto; gap: 9px; }
+.photo-tile { position: relative; flex: 0 0 96px; margin: 8px 0 0; }
+.photo-tile img { width: 96px; height: 96px; border-radius: 8px; object-fit: cover; display: block; background: var(--paper-2); }
+.photo-tile small { position: absolute; left: 4px; bottom: 4px; background: var(--plum); color: white; border-radius: 4px; padding: 0 6px; }
+.photo-tile button { position: absolute; top: 0; right: 0; width: 44px; height: 44px; color: white; display: grid; justify-items: end; align-items: start; padding: 4px; }
+.photo-tile button span { border-radius: 100%; background: var(--plum); width: 22px; height: 22px; }
+.file-list { margin: 8px 0 0; list-style: none; padding: 0; }
+.file-list li { display: flex; justify-content: space-between; align-items: center; overflow-wrap: anywhere; border-bottom: 1px solid var(--line); font-size: 13px; }
+.file-list button { min-height: 44px; flex: none; color: var(--rose-deep); }
+.sheet-foot { position: sticky; bottom: -1px; z-index: 1; border-top: 1px solid var(--line); padding-block: 10px max(10px, env(safe-area-inset-bottom)); }
+.sheet-foot .button.primary { flex-shrink: 0; margin: 0; min-height: 46px; font-size: 14px; }
+#quickMessage, #recordMessage { font-size: 13px; color: var(--rose-deep); overflow-wrap: anywhere; }
+#recordMessage:not(:empty) { padding-block: 8px; }
+.record-empty { color: var(--muted); font-size: 14px; margin-block: 12px 0; }
+.record-file { padding: 16px 0; border-bottom: 1px solid var(--line); }
+.record-file:last-child { border-bottom: 0; padding-bottom: 0; }
+.record-file h3 { font: 500 16px var(--font-heading); overflow-wrap: anywhere; }
+.record-row { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
+.record-row > div { min-width: 0; }
+.record-source { flex-shrink: 0; text-decoration: underline; text-underline-offset: 3px; font-size: 13px; padding: 8px 0; min-height: 44px; }
+.entry-summary { margin-top: 8px; background: var(--paper); border-radius: 6px; padding: 8px 12px; overflow-wrap: anywhere; }
+.finance-fields { border: 1px solid var(--line); padding: 10px; border-radius: 8px; margin: 10px 0; }
+.finance-fields .quick-fields { margin: 6px 0; }
+.finance-fields :is(input, select, textarea) { width: 100%; min-width: 0; padding: 8px; font-size: 16px; }
+.finance-fields label { min-width: 0; }
+.record-actions .button { min-height: 44px; margin: 0; }
+.record-state { margin: 4px 0; }
+@media (max-width:650px) {
+  .intake-sheet { width: 100%; max-width: 100%; max-height: 100dvh; margin: auto 0 0; border-radius: 15px 15px 0 0; }
+  .sheet-head, .sheet-foot { padding-inline: 16px; }
+  .sheet-body { padding-inline: 16px; }
+  .sheet-head { padding-block: 12px; }
+  .sheet-head h2 { font-size: 22px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .intake-sheet[open] { animation: sheet-appear .18s ease-out; }
+  @keyframes sheet-appear { from { opacity: .5; transform: translateY(8px); } }
+}

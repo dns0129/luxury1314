@@ -1,0 +1,91 @@
+<!doctype html>
+<html data-pages-preview lang="zh-Hant-HK">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#fbf6f4" />
+    <script src="../../device-entry.js"></script>
+    <title>1314 Luxury · 門市交班</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="icon" href="/__PHONE_PREVIEW__/img/ai-mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/__PHONE_PREVIEW__/admin/admin.css" />
+    <link rel="stylesheet" href="/__PHONE_PREVIEW__/admin/records.css" />
+    <link rel="stylesheet" href="./requests.css" />
+    <script defer src="/__PHONE_PREVIEW__/admin/workspace-shell.js"></script>
+    <script type="module" src="./requests.js"></script>
+    <script type="module" src="./team.js"></script>
+  </head>
+  <body>
+    <div class="workspace">
+      <aside class="sidebar" data-workspace="requests"></aside>
+      <div class="main-shell">
+        <main>
+          <section class="view">
+            <div class="page-heading">
+              <h1>門市交班</h1>
+              <div class="heading-actions">
+                <button type="button" id="refresh" class="button secondary">重新整理</button>
+                <button type="button" id="create" class="button primary" disabled>新增工作單</button>
+              </div>
+            </div>
+            <div id="teamPanel"></div>
+            <p id="notice" role="status" class="muted"></p>
+            <div class="metrics" aria-label="工作概況">
+              <div class="metric"><span>待補圖</span><strong id="photoMetric">—</strong></div>
+              <div class="metric"><span>待確認預約</span><strong id="pendingMetric">—</strong></div>
+              <div class="metric"><span>已確認預約</span><strong id="confirmedMetric">—</strong></div>
+              <div class="metric"><span>待分派</span><strong id="unassignedMetric">—</strong></div>
+            </div>
+            <div class="inbox" id="inbox">
+              <section class="conversation-list" aria-label="工作單列表">
+                <div class="list-tools">
+                  <label class="search"><span aria-hidden="true">⌕</span>
+                    <input type="search" id="search" placeholder="搜尋貨號、負責人或工作內容" aria-label="搜尋工作單" />
+                  </label>
+                  <div class="scope-controls">
+                    <select id="kindFilter" aria-label="工作類別">
+                      <option value="">全部類別</option><option value="photo">補圖</option><option value="appointment">預約</option>
+                    </select>
+                    <select id="statusFilter" aria-label="處理狀態">
+                      <option value="active">待處理</option><option value="">全部狀態</option>
+                      <option value="pending">待處理／待確認</option><option value="confirmed">已確認</option>
+                      <option value="done">已完成</option><option value="cancelled">已取消</option>
+                      <option value="unassigned">待分派</option><option value="handoff">曾交班</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="list-items" id="list"></div>
+                <div class="list-footer"><span id="count"></span><span>工作單</span></div>
+              </section>
+              <section class="conversation-detail" id="detail" aria-label="工作單詳情"></section>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+    <dialog id="editor" aria-labelledby="editTitle">
+      <form id="form">
+        <div class="form-heading"><h2 id="editTitle"></h2><button type="button" id="close" aria-label="關閉">×</button></div>
+        <p class="muted" id="context"></p>
+        <div class="fields">
+          <label data-field="sku">商品貨號<input name="sku" maxlength="36" list="skuList" autocapitalize="characters" /></label>
+          <datalist id="skuList"></datalist>
+          <label data-field="kind">工作類別<select name="kind"><option value="photo">補圖</option><option value="appointment">到店預約</option></select></label>
+          <label data-field="requestedAt" class="span">期望到店時間（香港）<input name="requestedAt" type="datetime-local" /></label>
+          <label data-field="scheduledAt" class="span">確認到店時間（香港）<input name="scheduledAt" type="datetime-local" /></label>
+          <label data-field="assignee">負責人<input name="assignee" list="teamNames" maxlength="60" autocomplete="off" /></label>
+          <label data-field="dueAt">跟進期限（香港）<input name="dueAt" type="datetime-local" /></label>
+          <label data-field="photo" class="span">實物相片<input name="photo" type="file" accept="image/jpeg,image/png,image/webp" /><small>相片會附在這張工作單，供原申請顧客查看。</small></label>
+          <label data-field="note" class="span"><span id="noteLabel">工作內容</span><textarea name="note" maxlength="1000" rows="3"></textarea></label>
+        </div>
+        <p id="error" role="alert" tabindex="-1"></p>
+        <button type="submit" class="button primary" id="save">儲存</button>
+      </form>
+    </dialog>
+  </body>
+</html>
