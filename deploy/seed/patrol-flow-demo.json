@@ -1,0 +1,919 @@
+{
+  "cases": [
+    {
+      "id": "kelly-black",
+      "customer": "陳小姐",
+      "product": "Hermès Kelly 25 黑色銀扣",
+      "request": "想搵黑色銀扣 Kelly 25，最好有盒同塵袋。麻煩報兩個選擇，想比較成色同幾時可以睇袋。",
+      "time": "2026-12-01T09:40:00+08:00",
+      "required": "黑色、銀扣、25 號",
+      "preferences": "盒、塵袋，可比較成色和睇袋時間",
+      "owner": "門市經理",
+      "status": "review",
+      "notice": "",
+      "appointment": "",
+      "revision": 1
+    },
+    {
+      "id": "chanel-flap",
+      "customer": "林小姐",
+      "product": "Chanel Classic Flap Medium 黑色金扣",
+      "request": "請問有冇黑金中號 Classic Flap？我偏好荔枝皮，想知道價錢同四角磨損情況。",
+      "time": "2026-12-01T09:46:00+08:00",
+      "required": "黑色金扣、中號",
+      "preferences": "荔枝皮、四角磨損情況",
+      "owner": "門市經理",
+      "status": "review",
+      "notice": "",
+      "appointment": "",
+      "revision": 1
+    },
+    {
+      "id": "picotin-18",
+      "customer": "周先生",
+      "product": "Hermès Picotin 18 金棕色",
+      "request": "想送禮，請幫我留意金棕色 Picotin 18，齊盒優先，有消息再通知我。",
+      "time": "2026-12-01T10:15:00+08:00",
+      "required": "金棕色、18 號",
+      "preferences": "送禮、齊盒優先",
+      "owner": "門市經理",
+      "status": "waiting",
+      "notice": "",
+      "appointment": "",
+      "revision": 1
+    },
+    {
+      "id": "b8a7764d-7bbb-49c7-af1f-4440958b433a",
+      "customer": "巡查演示客戶・林",
+      "product": "Lindy 26 黑色銀扣",
+      "request": "請代找兩件 Lindy 26 黑色銀扣，比較成色、配件和可看貨時間。",
+      "required": "26 號、黑色、銀扣",
+      "preferences": "齊盒優先",
+      "owner": "演示採購員",
+      "status": "booked",
+      "notice": "已送到模擬客戶收件箱，等待客戶回覆。",
+      "appointment": "2026-12-05T05:49:56Z",
+      "time": "2026-12-02T05:45:55.555Z",
+      "revision": 5
+    },
+    {
+      "id": "97e43148-3b74-436d-822c-c7fa962b8d98",
+      "customer": "巡查演示客戶・許",
+      "product": "Bolide 31 橙色金扣",
+      "request": "找橙色金扣 Bolide 31；請先確認有貨再報。",
+      "required": "31 號、橙色、金扣",
+      "preferences": "",
+      "owner": "演示採購員",
+      "status": "waiting",
+      "notice": "暫無可跟進的匹配貨源。",
+      "appointment": "",
+      "time": "2026-12-02T05:45:55.558Z",
+      "revision": 3
+    },
+    {
+      "id": "3ab96ccf-08cf-4bdd-a277-af633f5a1555",
+      "customer": "巡查演示排隊 1",
+      "product": "Lindy 26",
+      "request": "想了解 Lindy 26 現貨及可看貨時間，請先整理資料。",
+      "required": "",
+      "preferences": "先核對成色及配件",
+      "owner": "演示店員",
+      "status": "waiting",
+      "notice": "演示店員：有可能配對的新貨待巡查（巡查演示・採購交流）",
+      "appointment": "",
+      "time": "2026-12-02T05:45:55.561Z",
+      "revision": 2
+    },
+    {
+      "id": "4ed7a5da-a84a-46cc-943c-04f9ca02dcd5",
+      "customer": "巡查演示排隊 2",
+      "product": "Picotin 18",
+      "request": "想了解 Picotin 18 現貨及可看貨時間，請先整理資料。",
+      "required": "",
+      "preferences": "先核對成色及配件",
+      "owner": "演示採購員",
+      "status": "waiting",
+      "notice": "",
+      "appointment": "",
+      "time": "2026-12-02T05:45:55.563Z",
+      "revision": 1
+    },
+    {
+      "id": "d5aee359-1daf-46f6-830c-bdb040440b51",
+      "customer": "巡查演示排隊 3",
+      "product": "Kelly 28",
+      "request": "想了解 Kelly 28 現貨及可看貨時間，請先整理資料。",
+      "required": "",
+      "preferences": "先核對成色及配件",
+      "owner": "演示店員",
+      "status": "waiting",
+      "notice": "",
+      "appointment": "",
+      "time": "2026-12-02T05:45:55.565Z",
+      "revision": 1
+    },
+    {
+      "id": "14b0081a-143a-433d-a87e-499ca71371fe",
+      "customer": "巡查演示排隊 4",
+      "product": "Classic Flap",
+      "request": "想了解 Classic Flap 現貨及可看貨時間，請先整理資料。",
+      "required": "",
+      "preferences": "先核對成色及配件",
+      "owner": "演示採購員",
+      "status": "waiting",
+      "notice": "",
+      "appointment": "",
+      "time": "2026-12-02T05:45:55.567Z",
+      "revision": 1
+    },
+    {
+      "id": "9879e8e4-9727-43f5-8718-9cfcc4f8bf70",
+      "customer": "巡查演示排隊 5",
+      "product": "Lady Dior",
+      "request": "想了解 Lady Dior 現貨及可看貨時間，請先整理資料。",
+      "required": "",
+      "preferences": "先核對成色及配件",
+      "owner": "演示店員",
+      "status": "waiting",
+      "notice": "",
+      "appointment": "",
+      "time": "2026-12-02T05:45:55.570Z",
+      "revision": 1
+    },
+    {
+      "id": "b4e066f2-4d9b-4810-ba64-282e349ed1ff",
+      "customer": "巡查演示排隊 6",
+      "product": "Evelyne TPM",
+      "request": "想了解 Evelyne TPM 現貨及可看貨時間，請先整理資料。",
+      "required": "",
+      "preferences": "先核對成色及配件",
+      "owner": "演示採購員",
+      "status": "waiting",
+      "notice": "",
+      "appointment": "",
+      "time": "2026-12-02T05:45:55.572Z",
+      "revision": 1
+    },
+    {
+      "id": "0346341e-62a0-42a6-be4f-83d7a3b3a49a",
+      "customer": "巡查演示排隊 7",
+      "product": "Speedy 25",
+      "request": "想了解 Speedy 25 現貨及可看貨時間，請先整理資料。",
+      "required": "",
+      "preferences": "先核對成色及配件",
+      "owner": "演示店員",
+      "status": "waiting",
+      "notice": "",
+      "appointment": "",
+      "time": "2026-12-02T05:45:55.574Z",
+      "revision": 1
+    },
+    {
+      "id": "07c85cb8-9efc-49f1-92aa-c6c5b7ebfb57",
+      "customer": "巡查演示排隊 8",
+      "product": "Puzzle Small",
+      "request": "想了解 Puzzle Small 現貨及可看貨時間，請先整理資料。",
+      "required": "",
+      "preferences": "先核對成色及配件",
+      "owner": "演示採購員",
+      "status": "waiting",
+      "notice": "",
+      "appointment": "",
+      "time": "2026-12-02T05:45:55.576Z",
+      "revision": 1
+    },
+    {
+      "id": "ebd15a45-38c9-4286-91e1-c21713d6c83a",
+      "customer": "訪客 7AD5D8",
+      "product": "Birkin 25",
+      "request": "請問 Hermès Birkin 25 現在報價多少？比較急，今天想買。\n\n這款有現貨嗎？我想今天確認價格。",
+      "required": "",
+      "preferences": "",
+      "owner": "demo_account",
+      "source": "ai",
+      "category": "received",
+      "priority": "normal",
+      "status": "waiting",
+      "notice": "",
+      "appointment": "",
+      "time": "2026-12-02T06:15:17.953Z",
+      "revision": 2,
+      "conversationId": "85a88224-16b7-4d05-b4b8-fe75ad6e4028",
+      "productKey": "model:birkin25",
+      "customerMessages": [
+        {
+          "messageId": "bb60d85c-ed23-477a-a30d-0e5b8dd39521",
+          "request": "請問 Hermès Birkin 25 現在報價多少？比較急，今天想買。",
+          "time": "2026-12-02T06:15:17.953Z"
+        },
+        {
+          "messageId": "8825f9f1-7cfc-4533-97df-00885c4b34e5",
+          "request": "這款有現貨嗎？我想今天確認價格。",
+          "time": "2026-12-02T06:15:20.902Z"
+        }
+      ]
+    },
+    {
+      "id": "3d2c51bc-ab1a-4319-a420-e9c4da111ae2",
+      "customer": "訪客 6E72DD",
+      "product": "Birkin 25",
+      "request": "請問 Hermès Birkin 25 現在報價多少？比較急，今天想買。\n\n這款有現貨嗎？我想今天確認價格。",
+      "required": "",
+      "preferences": "",
+      "owner": "demo_account",
+      "source": "ai",
+      "category": "received",
+      "priority": "urgent",
+      "status": "waiting",
+      "notice": "",
+      "appointment": "",
+      "time": "2026-12-02T06:21:56.318Z",
+      "revision": 2,
+      "conversationId": "76d6141d-180f-42c3-ac69-ae53333f90ce",
+      "productKey": "model:birkin25",
+      "customerMessages": [
+        {
+          "messageId": "12f8715e-8fcd-4831-9997-607f1eb0f20c",
+          "request": "請問 Hermès Birkin 25 現在報價多少？比較急，今天想買。",
+          "time": "2026-12-02T06:21:56.318Z"
+        },
+        {
+          "messageId": "fb6bb2eb-c5c8-4966-8aab-f9044f915168",
+          "request": "這款有現貨嗎？我想今天確認價格。",
+          "time": "2026-12-02T06:21:59.231Z"
+        }
+      ]
+    },
+    {
+      "id": "e2a101b4-467e-4188-bc12-0e3077929eae",
+      "customer": "林小姐（演示）",
+      "product": "Birkin 30",
+      "request": "想了解金棕色的行情，今個月內再決定。",
+      "required": "",
+      "preferences": "",
+      "owner": "demo_morning",
+      "source": "manual",
+      "category": "inquiry",
+      "priority": "normal",
+      "status": "waiting",
+      "notice": "",
+      "appointment": "",
+      "time": "2026-12-02T06:23:28.106Z",
+      "revision": 1
+    },
+    {
+      "id": "834e2f6e-06ef-411b-86c6-30a003fda089",
+      "customer": "周生（演示）",
+      "product": "Kelly 25",
+      "request": "明日會到尖沙咀，請先問黑銀款的價格。",
+      "required": "",
+      "preferences": "",
+      "owner": "demo_morning",
+      "source": "manual",
+      "category": "received",
+      "priority": "high",
+      "status": "waiting",
+      "notice": "",
+      "appointment": "",
+      "time": "2026-12-02T06:23:28.145Z",
+      "revision": 1
+    },
+    {
+      "id": "3d5ca95c-5a88-4f21-bb01-740d845cd1cd",
+      "customer": "何小姐（演示）",
+      "product": "Chanel Classic Flap",
+      "request": "下午離港，請向採購確認中號黑金是否有貨。",
+      "required": "",
+      "preferences": "",
+      "owner": "demo_morning",
+      "source": "manual",
+      "category": "purchase_invite",
+      "priority": "urgent",
+      "status": "waiting",
+      "notice": "",
+      "appointment": "",
+      "time": "2026-12-02T06:23:28.148Z",
+      "revision": 1
+    },
+    {
+      "id": "1c825ed7-5dd8-46bc-8d07-8ddb95c13544",
+      "customer": "沈小姐（演示）",
+      "product": "Lindy 26",
+      "request": "請採購比較大象灰兩份報價，本週內回覆即可。",
+      "required": "",
+      "preferences": "",
+      "owner": "demo_morning",
+      "source": "manual",
+      "category": "purchase_invite",
+      "priority": "high",
+      "status": "waiting",
+      "notice": "",
+      "appointment": "",
+      "time": "2026-12-02T06:23:28.150Z",
+      "revision": 1
+    },
+    {
+      "id": "8b237b72-ff75-4f9f-980a-1b98b339f74a",
+      "customer": "唐生（演示）",
+      "product": "Picotin 18",
+      "request": "想知有沒有藍色，附盒和塵袋優先。",
+      "required": "",
+      "preferences": "",
+      "owner": "demo_morning",
+      "source": "manual",
+      "category": "inquiry",
+      "priority": "normal",
+      "status": "waiting",
+      "notice": "",
+      "appointment": "",
+      "time": "2026-12-02T06:23:28.153Z",
+      "revision": 1
+    },
+    {
+      "id": "2fdddc80-8b8d-475f-8ba1-1079b6403328",
+      "customer": "葉小姐（演示）",
+      "product": "Lady Dior Mini",
+      "request": "今天下班前要決定，想了解珍珠灰的客價。",
+      "required": "",
+      "preferences": "",
+      "owner": "demo_morning",
+      "source": "manual",
+      "category": "received",
+      "priority": "urgent",
+      "status": "waiting",
+      "notice": "暫無可跟進的匹配貨源。",
+      "appointment": "",
+      "time": "2026-12-02T06:23:28.155Z",
+      "revision": 2
+    },
+    {
+      "id": "3dc891d1-9ff9-46eb-bf81-781c476d3181",
+      "customer": "莫小姐（演示）",
+      "product": "Kelly To Go",
+      "request": "下週到店前想看兩個顏色的報價。",
+      "required": "",
+      "preferences": "",
+      "owner": "demo_morning",
+      "source": "manual",
+      "category": "inquiry",
+      "priority": "high",
+      "status": "waiting",
+      "notice": "",
+      "appointment": "",
+      "time": "2026-12-02T06:23:28.157Z",
+      "revision": 1
+    },
+    {
+      "id": "efc84710-bea7-4088-a664-ed7f85456e2f",
+      "customer": "姚生（演示）",
+      "product": "Evelyne 16",
+      "request": "請採購有消息時補一份金棕色報價，暫時不急。",
+      "required": "",
+      "preferences": "",
+      "owner": "demo_morning",
+      "source": "manual",
+      "category": "purchase_invite",
+      "priority": "normal",
+      "status": "waiting",
+      "notice": "",
+      "appointment": "",
+      "time": "2026-12-02T06:23:28.159Z",
+      "revision": 1
+    },
+    {
+      "id": "ffc4c528-a55e-4726-88eb-b3348beb38a5",
+      "customer": "伍小姐（演示）",
+      "product": "Chanel 19",
+      "request": "剛收到詢價，客戶要核對小羊皮的客價。",
+      "required": "",
+      "preferences": "",
+      "owner": "demo_morning",
+      "source": "manual",
+      "category": "received",
+      "priority": "normal",
+      "status": "waiting",
+      "notice": "",
+      "appointment": "",
+      "time": "2026-12-02T06:23:28.161Z",
+      "revision": 1
+    }
+  ],
+  "lots": [
+    {
+      "id": "tst-02",
+      "product": "Hermès Kelly 25 黑色銀扣",
+      "sourceIds": [
+        "tst-02"
+      ],
+      "tradeAmount": 138000,
+      "currency": "HKD",
+      "priceType": "unknown",
+      "clientAmount": null,
+      "pricedCaseId": null,
+      "status": "pending",
+      "condition": "九成新，四角有輕微使用痕跡，附盒及塵袋",
+      "availability": "2026-12-01下午可預約睇袋",
+      "evidence": "",
+      "photoNotes": "",
+      "verificationSource": "peer",
+      "verifiedAt": null,
+      "revision": 1,
+      "duplicateOf": null,
+      "duplicateConfirmed": false,
+      "suspectedDuplicateOf": null,
+      "stockRef": "",
+      "caseIds": [
+        "kelly-black"
+      ],
+      "history": []
+    },
+    {
+      "id": "ctl-03",
+      "product": "Hermès Kelly 25 黑色銀扣",
+      "sourceIds": [
+        "ctl-03"
+      ],
+      "tradeAmount": 145000,
+      "currency": "HKD",
+      "priceType": "unknown",
+      "clientAmount": null,
+      "pricedCaseId": null,
+      "status": "pending",
+      "condition": "近全新，五金有保護貼，附盒、塵袋及購買單據",
+      "availability": "2026-12-02上午可安排睇袋",
+      "evidence": "",
+      "photoNotes": "",
+      "verificationSource": "peer",
+      "verifiedAt": null,
+      "revision": 1,
+      "duplicateOf": null,
+      "duplicateConfirmed": false,
+      "suspectedDuplicateOf": null,
+      "stockRef": "",
+      "caseIds": [
+        "kelly-black"
+      ],
+      "history": []
+    },
+    {
+      "id": "kln-02",
+      "product": "Chanel Classic Flap Medium 黑色金扣",
+      "sourceIds": [
+        "kln-02"
+      ],
+      "tradeAmount": 42500,
+      "currency": "HKD",
+      "priceType": "unknown",
+      "clientAmount": null,
+      "pricedCaseId": null,
+      "status": "pending",
+      "condition": "荔枝皮，四角有輕微磨痕，附塵袋",
+      "availability": "2026-12-01傍晚可預約睇袋",
+      "evidence": "",
+      "photoNotes": "",
+      "verificationSource": "peer",
+      "verifiedAt": null,
+      "revision": 1,
+      "duplicateOf": null,
+      "duplicateConfirmed": false,
+      "suspectedDuplicateOf": null,
+      "stockRef": "",
+      "caseIds": [
+        "chanel-flap"
+      ],
+      "history": []
+    },
+    {
+      "id": "1a1068e4-1b97-44b8-91c9-2673230cc3ff",
+      "product": "Lindy 26 黑色銀扣",
+      "sourceIds": [
+        "wa-fdd0c3fdb1e317c5578188daaf7011bdfedb96f0e4212e3bc4e9ad13a123141d"
+      ],
+      "tradeAmount": 48000,
+      "currency": "HKD",
+      "priceType": "trade",
+      "clientAmount": 52000,
+      "pricedCaseId": "b8a7764d-7bbb-49c7-af1f-4440958b433a",
+      "status": "available",
+      "condition": "九成新，附盒及塵袋",
+      "availability": "下午可預約",
+      "evidence": "Lindy 26 黑色銀扣，現貨，貨號 DM-L26-A。同行價 HK$48,000。九成新，附盒及塵袋。下午可預約。",
+      "photoNotes": "",
+      "verificationSource": "peer",
+      "verifiedAt": "2026-12-02T05:49:39.741Z",
+      "revision": 2,
+      "duplicateOf": null,
+      "duplicateConfirmed": false,
+      "suspectedDuplicateOf": null,
+      "stockRef": "DM-L26-A",
+      "caseIds": [
+        "b8a7764d-7bbb-49c7-af1f-4440958b433a"
+      ],
+      "history": [
+        {
+          "at": "2026-12-02T05:49:39.741Z",
+          "reason": "店員核貨：演示採購員",
+          "revision": 1,
+          "status": "pending",
+          "tradeAmount": null,
+          "currency": null,
+          "clientAmount": null,
+          "pricedCaseId": null
+        }
+      ]
+    },
+    {
+      "id": "5dd87821-3bf6-4aec-99eb-2b62b1db551a",
+      "product": "Lindy 26 黑色銀扣",
+      "sourceIds": [
+        "wa-9d6a147dbde83b01423cfa76ace2680e036cbd2504ef31ef36e5467885993e83"
+      ],
+      "tradeAmount": 51500,
+      "currency": "HKD",
+      "priceType": "trade",
+      "clientAmount": 55500,
+      "pricedCaseId": "b8a7764d-7bbb-49c7-af1f-4440958b433a",
+      "status": "available",
+      "condition": "近全新，齊盒",
+      "availability": "上午可預約",
+      "evidence": "Lindy 26 黑色銀扣，現貨，貨號 DM-L26-B。同行價 HK$51,500。近全新，齊盒。上午可預約。",
+      "photoNotes": "",
+      "verificationSource": "peer",
+      "verifiedAt": "2026-12-02T05:49:39.747Z",
+      "revision": 2,
+      "duplicateOf": null,
+      "duplicateConfirmed": false,
+      "suspectedDuplicateOf": null,
+      "stockRef": "DM-L26-B",
+      "caseIds": [
+        "b8a7764d-7bbb-49c7-af1f-4440958b433a"
+      ],
+      "history": [
+        {
+          "at": "2026-12-02T05:49:39.747Z",
+          "reason": "店員核貨：演示採購員",
+          "revision": 1,
+          "status": "pending",
+          "tradeAmount": null,
+          "currency": null,
+          "clientAmount": null,
+          "pricedCaseId": null
+        }
+      ]
+    }
+  ],
+  "messages": [
+    {
+      "id": "tst-04",
+      "group": "尖沙咀手袋交流",
+      "author": "阿朗",
+      "time": "2026-12-01T09:16:00+08:00",
+      "text": "早晨！邊個喺海防道附近？我落去買早餐。"
+    },
+    {
+      "id": "tst-05",
+      "group": "尖沙咀手袋交流",
+      "author": "阿晴",
+      "time": "2026-12-01T09:18:00+08:00",
+      "text": "凍奶茶少甜，唔該晒 ☕"
+    },
+    {
+      "id": "tst-06",
+      "group": "尖沙咀手袋交流",
+      "author": "1314 門市",
+      "time": "2026-12-01T09:19:00+08:00",
+      "text": "我哋自己買咗啦，你哋慢慢。"
+    },
+    {
+      "id": "tst-07",
+      "group": "尖沙咀手袋交流",
+      "author": "阿欣",
+      "time": "2026-12-01T09:37:00+08:00",
+      "text": "尋日借嗰卷泡泡紙放返櫃底喇。"
+    },
+    {
+      "id": "tst-08",
+      "group": "尖沙咀手袋交流",
+      "author": "阿朗",
+      "time": "2026-12-01T09:39:00+08:00",
+      "text": "見到，多謝！"
+    },
+    {
+      "id": "tst-01",
+      "group": "尖沙咀手袋交流",
+      "author": "1314 門市",
+      "time": "2026-12-01T09:51:00+08:00",
+      "text": "早晨，有客人搵黑色銀扣 Kelly 25，想要盒同塵袋。有貨請報埋配件同睇袋時間。"
+    },
+    {
+      "id": "tst-09",
+      "group": "尖沙咀手袋交流",
+      "author": "阿欣",
+      "time": "2026-12-01T09:53:00+08:00",
+      "text": "搭單問，我個客預算 HK$90,000，想搵藍色 28 號。有人見過先話我知。"
+    },
+    {
+      "id": "tst-10",
+      "group": "尖沙咀手袋交流",
+      "author": "阿朗",
+      "time": "2026-12-01T09:54:00+08:00",
+      "text": "藍色 28 我呢邊冇呀。"
+    },
+    {
+      "id": "tst-02",
+      "group": "尖沙咀手袋交流",
+      "author": "阿晴",
+      "time": "2026-12-01T09:57:00+08:00",
+      "text": "Hermès Kelly 25 黑色銀扣，HK$138,000。九成新，四角有輕微使用痕跡，附盒及塵袋。今日下午可預約睇袋。"
+    },
+    {
+      "id": "tst-03",
+      "group": "尖沙咀手袋交流",
+      "author": "阿朗",
+      "time": "2026-12-01T09:59:00+08:00",
+      "text": "我手上嗰個係金扣，今次唔啱，我再幫你留意。"
+    },
+    {
+      "id": "tst-11",
+      "group": "尖沙咀手袋交流",
+      "author": "阿欣",
+      "time": "2026-12-01T10:04:00+08:00",
+      "text": "順豐個車仔仲喺地下，有件要寄就快啲拎落去。"
+    },
+    {
+      "id": "tst-12",
+      "group": "尖沙咀手袋交流",
+      "author": "1314 門市",
+      "time": "2026-12-01T10:05:00+08:00",
+      "text": "收到，我拎埋個紙箱落嚟。"
+    },
+    {
+      "id": "tst-13",
+      "group": "尖沙咀手袋交流",
+      "author": "阿朗",
+      "time": "2026-12-01T10:19:00+08:00",
+      "text": "早餐杯奶茶認領咗未？凍到啲冰就溶晒 😂"
+    },
+    {
+      "id": "tst-14",
+      "group": "尖沙咀手袋交流",
+      "author": "阿晴",
+      "time": "2026-12-01T10:20:00+08:00",
+      "text": "我嚟緊！幫我擺收銀機隔籬就得。"
+    },
+    {
+      "id": "ctl-04",
+      "group": "中環寄賣同業會",
+      "author": "家姐",
+      "time": "2026-12-01T09:21:00+08:00",
+      "text": "朝早好，今日邊個早開舖？我有幾張寄賣表要印。"
+    },
+    {
+      "id": "ctl-05",
+      "group": "中環寄賣同業會",
+      "author": "嘉敏",
+      "time": "2026-12-01T09:24:00+08:00",
+      "text": "我喺度，你過嚟啦。部機得黑白㗎。"
+    },
+    {
+      "id": "ctl-06",
+      "group": "中環寄賣同業會",
+      "author": "家姐",
+      "time": "2026-12-01T09:26:00+08:00",
+      "text": "黑白就得，唔該你～"
+    },
+    {
+      "id": "ctl-07",
+      "group": "中環寄賣同業會",
+      "author": "阿樂",
+      "time": "2026-12-01T09:44:00+08:00",
+      "text": "有客問細號 Constance 銀扣，預算八萬左右。淨係問下，未決定要咩色。"
+    },
+    {
+      "id": "ctl-08",
+      "group": "中環寄賣同業會",
+      "author": "1314 門市",
+      "time": "2026-12-01T09:47:00+08:00",
+      "text": "細號銀扣我哋暫時冇，有消息再搵你。"
+    },
+    {
+      "id": "ctl-09",
+      "group": "中環寄賣同業會",
+      "author": "阿樂",
+      "time": "2026-12-01T09:49:00+08:00",
+      "text": "好，我叫佢定咗顏色先。"
+    },
+    {
+      "id": "ctl-01",
+      "group": "中環寄賣同業會",
+      "author": "嘉敏",
+      "time": "2026-12-01T10:02:00+08:00",
+      "text": "啱啱收到一個 Kelly，盒同購買單據都齊。你哋之前係咪搵黑銀？"
+    },
+    {
+      "id": "ctl-02",
+      "group": "中環寄賣同業會",
+      "author": "1314 門市",
+      "time": "2026-12-01T10:03:00+08:00",
+      "text": "係，要 25 號，客人想比較成色同價錢。"
+    },
+    {
+      "id": "ctl-03",
+      "group": "中環寄賣同業會",
+      "author": "嘉敏",
+      "time": "2026-12-01T10:06:00+08:00",
+      "text": "Hermès Kelly 25 黑色銀扣，HK$145,000。近全新，五金有保護貼，附盒、塵袋及購買單據。明日上午可安排睇袋。"
+    },
+    {
+      "id": "ctl-10",
+      "group": "中環寄賣同業會",
+      "author": "家姐",
+      "time": "2026-12-01T10:11:00+08:00",
+      "text": "寄賣表印好咗，仲欠支黑色筆。"
+    },
+    {
+      "id": "ctl-11",
+      "group": "中環寄賣同業會",
+      "author": "嘉敏",
+      "time": "2026-12-01T10:12:00+08:00",
+      "text": "第二格有，自己攞啦。"
+    },
+    {
+      "id": "ctl-12",
+      "group": "中環寄賣同業會",
+      "author": "阿樂",
+      "time": "2026-12-01T10:23:00+08:00",
+      "text": "晏晝飲茶預唔預我？我十二點半先行得開。"
+    },
+    {
+      "id": "ctl-13",
+      "group": "中環寄賣同業會",
+      "author": "家姐",
+      "time": "2026-12-01T10:26:00+08:00",
+      "text": "預埋你，等齊人先叫點心。"
+    },
+    {
+      "id": "ctl-14",
+      "group": "中環寄賣同業會",
+      "author": "阿樂",
+      "time": "2026-12-01T10:28:00+08:00",
+      "text": "好呀，幫我留個蝦餃 😄"
+    },
+    {
+      "id": "kln-04",
+      "group": "九龍現貨互通",
+      "author": "小敏",
+      "time": "2026-12-01T09:30:00+08:00",
+      "text": "有冇人執到把縮骨遮呀？尋晚唔記得攞。"
+    },
+    {
+      "id": "kln-05",
+      "group": "九龍現貨互通",
+      "author": "阿昇",
+      "time": "2026-12-01T09:33:00+08:00",
+      "text": "門口嗰把灰色？我收咗喺櫃後。"
+    },
+    {
+      "id": "kln-06",
+      "group": "九龍現貨互通",
+      "author": "小敏",
+      "time": "2026-12-01T09:34:00+08:00",
+      "text": "係呀，收舖前過嚟攞，唔該！"
+    },
+    {
+      "id": "kln-07",
+      "group": "九龍現貨互通",
+      "author": "阿琪",
+      "time": "2026-12-01T09:52:00+08:00",
+      "text": "有客搵 Chanel 銀包，budget HK$4,000，淨色就得。有人有先覆我。"
+    },
+    {
+      "id": "kln-08",
+      "group": "九龍現貨互通",
+      "author": "阿昇",
+      "time": "2026-12-01T09:55:00+08:00",
+      "text": "銀包暫時斷晒，淨係有塵袋畀你裝嘢 🤣"
+    },
+    {
+      "id": "kln-01",
+      "group": "九龍現貨互通",
+      "author": "1314 門市",
+      "time": "2026-12-01T10:08:00+08:00",
+      "text": "有冇中號黑金 Classic Flap？客人想要荔枝皮，麻煩講埋四角情況。"
+    },
+    {
+      "id": "kln-09",
+      "group": "九龍現貨互通",
+      "author": "阿琪",
+      "time": "2026-12-01T10:09:00+08:00",
+      "text": "想搭單問迷你白色，銀扣嗰款，會唔會有人放？"
+    },
+    {
+      "id": "kln-02",
+      "group": "九龍現貨互通",
+      "author": "小敏",
+      "time": "2026-12-01T10:11:00+08:00",
+      "text": "Chanel Classic Flap Medium 黑色金扣，HK$42,500。荔枝皮，四角有輕微磨痕，附塵袋。今日傍晚可預約睇袋。"
+    },
+    {
+      "id": "kln-03",
+      "group": "九龍現貨互通",
+      "author": "阿昇",
+      "time": "2026-12-01T10:13:00+08:00",
+      "text": "我呢邊有羊皮版本，荔枝皮要再搵。"
+    },
+    {
+      "id": "kln-10",
+      "group": "九龍現貨互通",
+      "author": "小敏",
+      "time": "2026-12-01T10:15:00+08:00",
+      "text": "阿琪，迷你白色我冇呀。"
+    },
+    {
+      "id": "kln-11",
+      "group": "九龍現貨互通",
+      "author": "阿琪",
+      "time": "2026-12-01T10:16:00+08:00",
+      "text": "收到，我幫客人再問下。"
+    },
+    {
+      "id": "kln-12",
+      "group": "九龍現貨互通",
+      "author": "阿昇",
+      "time": "2026-12-01T10:25:00+08:00",
+      "text": "今朝叫車去旺角，司機話要喺後門上落貨。"
+    },
+    {
+      "id": "kln-13",
+      "group": "九龍現貨互通",
+      "author": "1314 門市",
+      "time": "2026-12-01T10:27:00+08:00",
+      "text": "好，我同收貨同事講聲。"
+    },
+    {
+      "id": "kln-14",
+      "group": "九龍現貨互通",
+      "author": "阿琪",
+      "time": "2026-12-01T10:35:00+08:00",
+      "text": "頭先地下有人送月曆，一人一本，放咗茶水間。"
+    },
+    {
+      "id": "wa-fdd0c3fdb1e317c5578188daaf7011bdfedb96f0e4212e3bc4e9ad13a123141d",
+      "group": "巡查演示・採購交流",
+      "author": "演示甲",
+      "time": "2026-12-01T09:00:00.000Z",
+      "text": "Lindy 26 黑色銀扣，現貨，貨號 DM-L26-A。同行價 HK$48,000。九成新，附盒及塵袋。下午可預約。"
+    },
+    {
+      "id": "wa-9d6a147dbde83b01423cfa76ace2680e036cbd2504ef31ef36e5467885993e83",
+      "group": "巡查演示・採購交流",
+      "author": "演示乙",
+      "time": "2026-12-01T09:01:00.000Z",
+      "text": "Lindy 26 黑色銀扣，現貨，貨號 DM-L26-B。同行價 HK$51,500。近全新，齊盒。上午可預約。"
+    },
+    {
+      "id": "wa-d58e44d56effe6d39c2280bf2a033a28b4e2d61347ba36cae5680ff53798c630",
+      "group": "巡查演示・採購交流",
+      "author": "演示丙",
+      "time": "2026-12-01T09:02:00.000Z",
+      "text": "有客求購 Lindy 26 黑色銀扣，預算 HK$49,000，誰有貨？"
+    },
+    {
+      "id": "wa-ca066b43068463709e4bec2b52dac82abc0876073837ea9333b80c2536b6c3d5",
+      "group": "巡查演示・採購交流",
+      "author": "演示丁",
+      "time": "2026-12-01T09:03:00.000Z",
+      "text": "Lindy 26 黑色金扣，貨號 DM-L26-X。同行價 HK$47,000，附袋。"
+    },
+    {
+      "id": "wa-ef532cb4891a09a0ce038caad1cf87d08792d306573a45642e3a72869b73d6c5",
+      "group": "巡查演示・採購交流",
+      "author": "演示乙",
+      "time": "2026-12-01T09:04:00.000Z",
+      "text": "多謝，下午見。"
+    }
+  ],
+  "reports": [
+    {
+      "id": "32e20daa-202d-4342-8e97-bdc23a8b3328",
+      "caseId": "b8a7764d-7bbb-49c7-af1f-4440958b433a",
+      "customer": "巡查演示客戶・林",
+      "lots": [
+        {
+          "id": "1a1068e4-1b97-44b8-91c9-2673230cc3ff",
+          "revision": 2
+        },
+        {
+          "id": "5dd87821-3bf6-4aec-99eb-2b62b1db551a",
+          "revision": 2
+        }
+      ],
+      "text": "巡查演示客戶・林你好，關於你查詢的 Lindy 26 黑色銀扣，門市已確認以下報價。\n\n選擇 1 · Lindy 26 黑色銀扣\n據同行描述｜近全新，齊盒\n客價｜HK$55,500\n看貨安排｜上午可預約\n\n選擇 2 · Lindy 26 黑色銀扣\n據同行描述｜九成新，附盒及塵袋\n客價｜HK$52,000\n看貨安排｜下午可預約\n\n你想先睇邊個？可以話我哋知你方便的時間。",
+      "model": "gpt-6.1-sol",
+      "createdAt": "2026-12-02T05:49:48.385Z",
+      "sentAt": "2026-12-02T05:49:48.388Z"
+    }
+  ],
+  "drafts": [],
+  "version": 41
+}

@@ -21,3 +21,5 @@ services:
         value: "1"
       - key: PATROL_DEMO
         value: "1"
+      - key: ADMIN_HANDOFFS
+        value: "1"

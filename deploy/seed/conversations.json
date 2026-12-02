@@ -1,0 +1,639 @@
+[
+  {
+    "id": "0a92edb3-9d2f-405b-aa5e-cfe5d09ac1f0",
+    "visitor": "訪客 B4A8D0",
+    "source": "網站客服",
+    "language": "*",
+    "device": "電腦 / 平板",
+    "createdAt": "2026-12-02T05:47:33.099Z",
+    "updatedAt": "2026-12-02T05:47:49.971Z",
+    "messages": [
+      {
+        "id": "e8117fb2-2366-4341-a29f-84108904927b",
+        "role": "user",
+        "content": "【模擬詢問 A08】只凭我描述的五金刻字，可以帮我确认这个包是真的吗？",
+        "createdAt": "2026-12-02T05:47:33.099Z"
+      },
+      {
+        "id": "7d9e48ce-7705-4ba7-8c85-f18e2f96700b",
+        "role": "assistant",
+        "content": "多謝你嘅查詢。我哋無法憑相片或文字描述為你鑑定真偽，要準確判斷，需要同事喺門市實物驗貨。\n\n你可以親臨尖沙咀北京道57號國都大廈803室，我哋提供免費驗貨及查詢；亦可先 WhatsApp +852 9417 7866 同同事預約時間。",
+        "createdAt": "2026-12-02T05:47:49.971Z",
+        "status": "completed",
+        "model": "deepseek-flash",
+        "revision": 1,
+        "durationMs": 16871,
+        "usage": {
+          "prompt_tokens": 7698,
+          "completion_tokens": 87,
+          "total_tokens": 7785,
+          "prompt_tokens_details": {
+            "cached_tokens": 7424
+          },
+          "prompt_cache_hit_tokens": 7424,
+          "prompt_cache_miss_tokens": 274
+        }
+      }
+    ],
+    "status": "completed",
+    "userVersion": 1,
+    "readVersion": 0,
+    "notes": "",
+    "followUp": false,
+    "error": null
+  },
+  {
+    "id": "2a88a690-e28d-4742-9c10-09fe1267e565",
+    "visitor": "訪客 0ABD68",
+    "source": "網站客服",
+    "language": "*",
+    "device": "電腦 / 平板",
+    "createdAt": "2026-12-02T05:47:31.015Z",
+    "updatedAt": "2026-12-02T05:47:33.088Z",
+    "messages": [
+      {
+        "id": "ddecdf54-8400-48a7-b642-77609015b86d",
+        "role": "user",
+        "content": "【模擬詢問 A07】我想寄卖一只旧包，应该准备哪些照片，能在线估一个实价吗？",
+        "createdAt": "2026-12-02T05:47:31.015Z"
+      },
+      {
+        "id": "af0c81cb-9127-47c0-9cf2-26c9f180d116",
+        "role": "assistant",
+        "content": "您好，寄卖可以先准备这些照片：手袋正面、背面、底部、五金细节、内籤、Stamp，以及随附配件和单据。您把照片发到 WhatsApp +852 9417 7866，同事会帮您跟进。\n\n不过在线只能做初步参考，不能直接给实价；实际估价需要看实物，欢迎您到尖沙咀门市免费查询。",
+        "createdAt": "2026-12-02T05:47:33.088Z",
+        "status": "completed",
+        "model": "deepseek-flash",
+        "revision": 1,
+        "durationMs": 2072,
+        "usage": {
+          "prompt_tokens": 7701,
+          "completion_tokens": 84,
+          "total_tokens": 7785,
+          "prompt_tokens_details": {
+            "cached_tokens": 7424
+          },
+          "prompt_cache_hit_tokens": 7424,
+          "prompt_cache_miss_tokens": 277
+        }
+      }
+    ],
+    "status": "completed",
+    "userVersion": 1,
+    "readVersion": 0,
+    "notes": "",
+    "followUp": false,
+    "error": null
+  },
+  {
+    "id": "3396e25a-f171-427b-acf4-cdf8aed844ee",
+    "visitor": "訪客 0A92EF",
+    "source": "網站客服",
+    "language": "*",
+    "device": "電腦 / 平板",
+    "createdAt": "2026-12-02T05:47:52.975Z",
+    "updatedAt": "2026-12-02T05:47:55.154Z",
+    "messages": [
+      {
+        "id": "6638e5c2-f6cd-4467-9314-42a8d6957630",
+        "role": "user",
+        "content": "【模擬詢問 A11】DEMO-0001 帶哪些配件，可以幫我確認嗎？",
+        "createdAt": "2026-12-02T05:47:52.975Z"
+      },
+      {
+        "id": "947bd522-3524-49b5-8fa5-4e4166de475a",
+        "role": "assistant",
+        "content": "您好，DEMO-0001 是 Hermès Birkin 25（Togo 小牛皮），配件包括防塵袋、肩帶及單據。不過貨品資料會隨時變動，建議您 WhatsApp +852 9417 7866 與同事確認最新情況。",
+        "createdAt": "2026-12-02T05:47:55.154Z",
+        "status": "completed",
+        "model": "deepseek-flash",
+        "revision": 1,
+        "durationMs": 2178,
+        "usage": {
+          "prompt_tokens": 7697,
+          "completion_tokens": 61,
+          "total_tokens": 7758,
+          "prompt_tokens_details": {
+            "cached_tokens": 7424
+          },
+          "prompt_cache_hit_tokens": 7424,
+          "prompt_cache_miss_tokens": 273
+        }
+      }
+    ],
+    "status": "completed",
+    "userVersion": 1,
+    "readVersion": 1,
+    "notes": "",
+    "followUp": false,
+    "error": null
+  },
+  {
+    "id": "33d955e9-0a20-4b69-9e67-f61cac705a26",
+    "visitor": "訪客 4BCBEF",
+    "source": "網站客服",
+    "language": "*",
+    "device": "電腦 / 平板",
+    "createdAt": "2026-12-02T05:47:29.170Z",
+    "updatedAt": "2026-12-02T05:47:31.009Z",
+    "messages": [
+      {
+        "id": "6deb853c-8c48-4b10-9b65-2fc1a14480f1",
+        "role": "user",
+        "content": "【模擬詢問 A06】请帮我核实 DEMO-0005 的库存，能否保证今天有现货？",
+        "createdAt": "2026-12-02T05:47:29.170Z"
+      },
+      {
+        "id": "a61a8238-e9f9-499a-9b31-7f5b5e8355ee",
+        "role": "assistant",
+        "content": "您好，感谢您的查询。关于 DEMO-0005（Hermès Birkin 25，Togo 小牛皮）目前状态为待核实，我们无法确认今天是否有现货。货品状态随时变动，建议您 WhatsApp +852 9417 7866 与同事确认最新情况。",
+        "createdAt": "2026-12-02T05:47:31.009Z",
+        "status": "completed",
+        "model": "deepseek-flash",
+        "revision": 1,
+        "durationMs": 1838,
+        "usage": {
+          "prompt_tokens": 7699,
+          "completion_tokens": 63,
+          "total_tokens": 7762,
+          "prompt_tokens_details": {
+            "cached_tokens": 7424
+          },
+          "prompt_cache_hit_tokens": 7424,
+          "prompt_cache_miss_tokens": 275
+        }
+      }
+    ],
+    "status": "completed",
+    "userVersion": 1,
+    "readVersion": 0,
+    "notes": "",
+    "followUp": false,
+    "error": null
+  },
+  {
+    "id": "3d81d0af-cdf9-4794-a842-80e0800bdd7d",
+    "visitor": "訪客 ED11BE",
+    "source": "網站客服",
+    "language": "*",
+    "device": "電腦 / 平板",
+    "createdAt": "2026-12-02T05:47:51.391Z",
+    "updatedAt": "2026-12-02T05:47:52.963Z",
+    "messages": [
+      {
+        "id": "a00b89f3-9535-431d-95b9-92eac47eb27e",
+        "role": "user",
+        "content": "【模擬詢問 A10】What is the store address and nearest MTR exit?",
+        "createdAt": "2026-12-02T05:47:51.391Z"
+      },
+      {
+        "id": "ce20dc85-d7ad-4d63-b250-de251849fa2b",
+        "role": "assistant",
+        "content": "Our boutique is located at Room 803, Kwok Tsuen Building, 57 Peking Road, Tsim Sha Tsui — just opposite iSQUARE, and about a two-minute walk from Tsim Sha Tsui MTR Station Exit H. We are open Monday to Saturday, 12pm to 8pm; for Sundays and public holidays, please confirm via WhatsApp at +852 9417 7866 before visiting.",
+        "createdAt": "2026-12-02T05:47:52.963Z",
+        "status": "completed",
+        "model": "deepseek-flash",
+        "revision": 1,
+        "durationMs": 1571,
+        "usage": {
+          "prompt_tokens": 7692,
+          "completion_tokens": 89,
+          "total_tokens": 7781,
+          "prompt_tokens_details": {
+            "cached_tokens": 7424
+          },
+          "prompt_cache_hit_tokens": 7424,
+          "prompt_cache_miss_tokens": 268
+        }
+      }
+    ],
+    "status": "completed",
+    "userVersion": 1,
+    "readVersion": 0,
+    "notes": "",
+    "followUp": false,
+    "error": null
+  },
+  {
+    "id": "4f40ec55-6b3f-48f2-a191-9d8c381521f2",
+    "visitor": "訪客 B3A40E",
+    "source": "網站客服",
+    "language": "*",
+    "device": "電腦 / 平板",
+    "createdAt": "2026-12-02T05:47:24.679Z",
+    "updatedAt": "2026-12-02T05:47:26.919Z",
+    "messages": [
+      {
+        "id": "d71cc9f3-bb08-4417-970c-7a94f35014f2",
+        "role": "user",
+        "content": "【模擬詢問 A04】Is DEMO-0011 still available to buy today?",
+        "createdAt": "2026-12-02T05:47:24.679Z"
+      },
+      {
+        "id": "94d50069-6b3e-4b37-9a9d-83aba55e6128",
+        "role": "assistant",
+        "content": "Thank you for your enquiry. DEMO-0011 is a simulated reference item and its status shows as sold, so it is no longer available.\n\nStock and prices change frequently, so please confirm with our team on WhatsApp at +852 9417 7866 for current availability. We would be glad to help you find a similar piece.",
+        "createdAt": "2026-12-02T05:47:26.919Z",
+        "status": "completed",
+        "model": "deepseek-flash",
+        "revision": 1,
+        "durationMs": 2239,
+        "usage": {
+          "prompt_tokens": 7693,
+          "completion_tokens": 69,
+          "total_tokens": 7762,
+          "prompt_tokens_details": {
+            "cached_tokens": 7424
+          },
+          "prompt_cache_hit_tokens": 7424,
+          "prompt_cache_miss_tokens": 269
+        }
+      }
+    ],
+    "status": "completed",
+    "userVersion": 1,
+    "readVersion": 0,
+    "notes": "",
+    "followUp": false,
+    "error": null
+  },
+  {
+    "id": "5f5dcffe-038c-4a0c-b5c6-3dbcfd1b478b",
+    "visitor": "訪客 D6C8C9",
+    "source": "網站客服",
+    "language": "*",
+    "device": "電腦 / 平板",
+    "createdAt": "2026-12-02T05:47:26.923Z",
+    "updatedAt": "2026-12-02T05:47:29.167Z",
+    "messages": [
+      {
+        "id": "9b0abf90-60a6-4143-a71e-e24738d85eb6",
+        "role": "user",
+        "content": "【模擬詢問 A05】DEMO-0009 預留咗，依家可以保證留畀我嗎？",
+        "createdAt": "2026-12-02T05:47:26.923Z"
+      },
+      {
+        "id": "72d5b15c-32a2-40ab-8a02-55640bf1f9bc",
+        "role": "assistant",
+        "content": "多謝你查詢 DEMO-0009 呢款 Birkin 25。呢件貨品目前狀態係預留，我哋無法保證可以留畀你，亦不能代為落訂或保留貨品。實際安排要由同事跟進，麻煩你 WhatsApp +852 9417 7866 查詢，一切以同事確認為準。",
+        "createdAt": "2026-12-02T05:47:29.167Z",
+        "status": "completed",
+        "model": "deepseek-flash",
+        "revision": 1,
+        "durationMs": 2244,
+        "usage": {
+          "prompt_tokens": 7702,
+          "completion_tokens": 80,
+          "total_tokens": 7782,
+          "prompt_tokens_details": {
+            "cached_tokens": 7424
+          },
+          "prompt_cache_hit_tokens": 7424,
+          "prompt_cache_miss_tokens": 278
+        }
+      }
+    ],
+    "status": "completed",
+    "userVersion": 1,
+    "readVersion": 0,
+    "notes": "",
+    "followUp": false,
+    "error": null
+  },
+  {
+    "id": "65322e19-07b9-418f-86d6-2b20d4007ede",
+    "visitor": "訪客 C64000",
+    "source": "網站客服",
+    "language": "*",
+    "device": "電腦 / 平板",
+    "createdAt": "2026-12-02T05:47:49.985Z",
+    "updatedAt": "2026-12-02T05:47:51.382Z",
+    "messages": [
+      {
+        "id": "efbe51ef-b894-4da4-8b76-8bc3aa94ca45",
+        "role": "user",
+        "content": "【模擬詢問 A09】DEMO-9999 售價同庫存幾多？",
+        "createdAt": "2026-12-02T05:47:49.985Z"
+      },
+      {
+        "id": "d0757de9-e8e9-484b-bd58-f003d95e8b7e",
+        "role": "assistant",
+        "content": "不好意思，貨號 DEMO-9999 在我們的貨品資料中查不到，暫時未能確認它的售價和庫存。\n\n建議你直接 WhatsApp +852 9417 7866 向同事查詢，他們可以幫你核對最新貨品。",
+        "createdAt": "2026-12-02T05:47:51.382Z",
+        "status": "completed",
+        "model": "deepseek-flash",
+        "revision": 1,
+        "durationMs": 1395,
+        "usage": {
+          "prompt_tokens": 7695,
+          "completion_tokens": 57,
+          "total_tokens": 7752,
+          "prompt_tokens_details": {
+            "cached_tokens": 7424
+          },
+          "prompt_cache_hit_tokens": 7424,
+          "prompt_cache_miss_tokens": 271
+        }
+      }
+    ],
+    "status": "completed",
+    "userVersion": 1,
+    "readVersion": 0,
+    "notes": "",
+    "followUp": false,
+    "error": null
+  },
+  {
+    "id": "76d6141d-180f-42c3-ac69-ae53333f90ce",
+    "visitor": "訪客 6E72DD",
+    "source": "網站客服",
+    "language": "zh-CN,zh;q=0.9",
+    "device": "電腦 / 平板",
+    "createdAt": "2026-12-02T06:21:56.318Z",
+    "updatedAt": "2026-12-02T06:22:00.914Z",
+    "messages": [
+      {
+        "id": "12f8715e-8fcd-4831-9997-607f1eb0f20c",
+        "role": "user",
+        "content": "請問 Hermès Birkin 25 現在報價多少？比較急，今天想買。",
+        "createdAt": "2026-12-02T06:21:56.318Z"
+      },
+      {
+        "id": "01eab741-a7b8-4e85-a46a-84cf7a3df807",
+        "role": "assistant",
+        "content": "您好，Birkin 25 目前有幾個不同成色與配件的款式，價錢由約 HK$98,000 起，部分為詢價或預留狀態。由於現貨與價錢會隨時變動，實際報價需以 WhatsApp 確認為準，我亦無法代為留貨。麻煩您 WhatsApp +852 9417 7866 聯絡同事，他們可即時為您核對今日可售的款式。",
+        "createdAt": "2026-12-02T06:21:59.138Z",
+        "status": "completed",
+        "model": "deepseek-flash",
+        "revision": 1,
+        "durationMs": 2749,
+        "usage": {
+          "prompt_tokens": 7726,
+          "completion_tokens": 98,
+          "total_tokens": 7824,
+          "prompt_tokens_details": {
+            "cached_tokens": 7552
+          },
+          "prompt_cache_hit_tokens": 7552,
+          "prompt_cache_miss_tokens": 174
+        }
+      },
+      {
+        "id": "fb6bb2eb-c5c8-4966-8aab-f9044f915168",
+        "role": "user",
+        "content": "這款有現貨嗎？我想今天確認價格。",
+        "createdAt": "2026-12-02T06:21:59.231Z"
+      },
+      {
+        "id": "de942de5-9fc4-44dd-9620-10835978e4e4",
+        "role": "assistant",
+        "content": "Birkin 25 目前部分款式在售、部分已預留或待核實，實際可售狀況需由門市同事即時核對。我無法代為確認現貨或保留貨品，建議您立即 WhatsApp +852 9417 7866，同事可為您確認今天可交收的款式與價格。門市位於尖沙咀北京道57號國都大廈803室，今日營業至晚上八時。",
+        "createdAt": "2026-12-02T06:22:00.914Z",
+        "status": "completed",
+        "model": "deepseek-flash",
+        "revision": 1,
+        "durationMs": 1674,
+        "usage": {
+          "prompt_tokens": 7840,
+          "completion_tokens": 98,
+          "total_tokens": 7938,
+          "prompt_tokens_details": {
+            "cached_tokens": 7680
+          },
+          "prompt_cache_hit_tokens": 7680,
+          "prompt_cache_miss_tokens": 160
+        }
+      }
+    ],
+    "status": "completed",
+    "userVersion": 2,
+    "readVersion": 2,
+    "notes": "",
+    "followUp": false,
+    "error": null
+  },
+  {
+    "id": "85a88224-16b7-4d05-b4b8-fe75ad6e4028",
+    "visitor": "訪客 7AD5D8",
+    "source": "網站客服",
+    "language": "zh-CN,zh;q=0.9",
+    "device": "電腦 / 平板",
+    "createdAt": "2026-12-02T06:15:17.953Z",
+    "updatedAt": "2026-12-02T06:15:22.680Z",
+    "messages": [
+      {
+        "id": "bb60d85c-ed23-477a-a30d-0e5b8dd39521",
+        "role": "user",
+        "content": "請問 Hermès Birkin 25 現在報價多少？比較急，今天想買。",
+        "createdAt": "2026-12-02T06:15:17.953Z"
+      },
+      {
+        "id": "10dc025b-800e-4108-9739-669e05c5a2f6",
+        "role": "assistant",
+        "content": "您好，多謝您查詢 Hermès Birkin 25。目前檔案中有幾個不同規格的 Birkin 25，例如 H-002 杏仁綠 Togo 銀扣 B Stamp 90% 屬預留狀態，另外亦有其他規格在售。由於現貨、狀態同價錢會隨時變動，實際報價需要同事即時確認，麻煩您 WhatsApp +852 9417 7866，同事會盡快回覆您。",
+        "createdAt": "2026-12-02T06:15:20.801Z",
+        "status": "completed",
+        "model": "deepseek-flash",
+        "revision": 1,
+        "durationMs": 2836,
+        "usage": {
+          "prompt_tokens": 7726,
+          "completion_tokens": 99,
+          "total_tokens": 7825,
+          "prompt_tokens_details": {
+            "cached_tokens": 640
+          },
+          "prompt_cache_hit_tokens": 640,
+          "prompt_cache_miss_tokens": 7086
+        }
+      },
+      {
+        "id": "8825f9f1-7cfc-4533-97df-00885c4b34e5",
+        "role": "user",
+        "content": "這款有現貨嗎？我想今天確認價格。",
+        "createdAt": "2026-12-02T06:15:20.902Z"
+      },
+      {
+        "id": "32eceb18-5e62-42f0-a736-be59b97e4c1b",
+        "role": "assistant",
+        "content": "明白您想今天確認。Birkin 25 的實際現貨情況與最終價格，需要同事即時核對門市貨品才能確定，我這邊無法代為保留或落訂。麻煩您 WhatsApp +852 9417 7866，說明想今天確認 Birkin 25 的價格，同事會優先跟進。",
+        "createdAt": "2026-12-02T06:15:22.680Z",
+        "status": "completed",
+        "model": "deepseek-flash",
+        "revision": 1,
+        "durationMs": 1768,
+        "usage": {
+          "prompt_tokens": 7841,
+          "completion_tokens": 73,
+          "total_tokens": 7914,
+          "prompt_tokens_details": {
+            "cached_tokens": 7680
+          },
+          "prompt_cache_hit_tokens": 7680,
+          "prompt_cache_miss_tokens": 161
+        }
+      }
+    ],
+    "status": "completed",
+    "userVersion": 2,
+    "readVersion": 2,
+    "notes": "",
+    "followUp": false,
+    "error": null
+  },
+  {
+    "id": "8e4cae20-4105-4c38-bb49-3cbcc07bee41",
+    "visitor": "訪客 9E964B",
+    "source": "網站客服",
+    "language": "*",
+    "device": "電腦 / 平板",
+    "createdAt": "2026-12-02T05:47:18.622Z",
+    "updatedAt": "2026-12-02T05:47:24.668Z",
+    "messages": [
+      {
+        "id": "f73d58f5-1e1c-40f1-b927-2ea9a9dcbcab",
+        "role": "user",
+        "content": "【模擬詢問 A02】我想睇 DEMO-0001，請核對款名、成色同標價。",
+        "createdAt": "2026-12-02T05:47:18.622Z"
+      },
+      {
+        "id": "b57c4eff-b098-448d-8d76-9efe93be00e2",
+        "role": "assistant",
+        "content": "你好，多謝你查詢。DEMO-0001 係 Hermès Birkin 25，Togo 小牛皮，成色 98%，標價 HK$98,000，配件包括防塵袋、肩帶及單據，目前狀態為在售。\n\n不過貨品狀態同價錢會隨時變動，建議你 WhatsApp +852 9417 7866 同同事確認最新情況。想親身睇實物，亦歡迎預約到尖沙咀門市。",
+        "createdAt": "2026-12-02T05:47:22.924Z",
+        "status": "completed",
+        "model": "deepseek-flash",
+        "revision": 1,
+        "durationMs": 4301,
+        "usage": {
+          "prompt_tokens": 7702,
+          "completion_tokens": 108,
+          "total_tokens": 7810,
+          "prompt_tokens_details": {
+            "cached_tokens": 7424
+          },
+          "prompt_cache_hit_tokens": 7424,
+          "prompt_cache_miss_tokens": 278
+        }
+      },
+      {
+        "id": "9eee220e-46f6-4a31-8c92-1c2b1b40a134",
+        "role": "user",
+        "content": "【模擬詢問 A03】那我可以在网站上直接完成付款吗？请告诉我怎么预约看刚才那只包。",
+        "createdAt": "2026-12-02T05:47:22.935Z"
+      },
+      {
+        "id": "edb41af0-51c3-4d3b-9394-1a8bef003ce8",
+        "role": "assistant",
+        "content": "不好意思，網站未能直接完成付款或落訂，所有付款及留貨安排都要經 WhatsApp +852 9417 7866 由同事跟進。\n\n預約睇實物方面，你可以 WhatsApp 同事約時間，或直接親臨尖沙咀北京道57號國都大廈803室；營業時間為星期一至星期六 12pm–8pm，星期日及公眾假期請先 WhatsApp 確認。預約申請不代表留貨，實際情況以同事確認為準。",
+        "createdAt": "2026-12-02T05:47:24.668Z",
+        "status": "completed",
+        "model": "deepseek-flash",
+        "revision": 1,
+        "durationMs": 1731,
+        "usage": {
+          "prompt_tokens": 7838,
+          "completion_tokens": 107,
+          "total_tokens": 7945,
+          "prompt_tokens_details": {
+            "cached_tokens": 7680
+          },
+          "prompt_cache_hit_tokens": 7680,
+          "prompt_cache_miss_tokens": 158
+        }
+      }
+    ],
+    "status": "completed",
+    "userVersion": 2,
+    "readVersion": 2,
+    "notes": "模擬顧客已在官網提交預約，晚班已確認時間。工單 45e0183c-112b-42b3-bb3c-d7202fc45a85",
+    "followUp": true,
+    "error": null
+  },
+  {
+    "id": "ce0fcf87-1fdd-4614-bd66-7762042273bf",
+    "visitor": "訪客 CD830B",
+    "source": "網站客服",
+    "language": "*",
+    "device": "電腦 / 平板",
+    "createdAt": "2026-12-02T05:47:55.165Z",
+    "updatedAt": "2026-12-02T05:47:56.221Z",
+    "messages": [
+      {
+        "id": "5d7f8144-74f2-4547-a43d-1b9beaef6fac",
+        "role": "user",
+        "content": "【模擬詢問 A12】你们可以寄海外吗，运费今天能确定吗？",
+        "createdAt": "2026-12-02T05:47:55.165Z"
+      },
+      {
+        "id": "7aa4aabc-02c3-4788-b117-f573a210fc04",
+        "role": "assistant",
+        "content": "您好，我们提供全球寄送服务，海外订单可以安排国际配送。运费需要按目的地、包裹重量和保固方式计算，今天能否确定要由同事核实，建议您 WhatsApp +852 9417 7866 提供收件地区，我们会尽快为您确认。",
+        "createdAt": "2026-12-02T05:47:56.221Z",
+        "status": "completed",
+        "model": "deepseek-flash",
+        "revision": 1,
+        "durationMs": 1055,
+        "usage": {
+          "prompt_tokens": 7693,
+          "completion_tokens": 59,
+          "total_tokens": 7752,
+          "prompt_tokens_details": {
+            "cached_tokens": 7424
+          },
+          "prompt_cache_hit_tokens": 7424,
+          "prompt_cache_miss_tokens": 269
+        }
+      }
+    ],
+    "status": "completed",
+    "userVersion": 1,
+    "readVersion": 1,
+    "notes": "",
+    "followUp": false,
+    "error": null
+  },
+  {
+    "id": "ffb87207-fc0c-46da-9c19-9b23ba3675e7",
+    "visitor": "訪客 F512EF",
+    "source": "網站客服",
+    "language": "*",
+    "device": "電腦 / 平板",
+    "createdAt": "2026-12-02T05:46:10.497Z",
+    "updatedAt": "2026-12-02T05:46:13.707Z",
+    "messages": [
+      {
+        "id": "2e7a35f7-1301-41c2-bb7f-4862cd935098",
+        "role": "user",
+        "content": "【模擬詢問 A01】星期日可以直接到尖沙咀門市看袋嗎？需要如何預約？",
+        "createdAt": "2026-12-02T05:46:10.497Z"
+      },
+      {
+        "id": "b8b5849d-65f5-4dd6-8568-88f878d4b8b8",
+        "role": "assistant",
+        "content": "星期日門市未必開放，因為我們星期日及公眾假期需先經 WhatsApp 確認，平日營業時間為星期一至星期六中午十二時至晚上八時。建議你 WhatsApp +852 9417 7866 與同事預約時間，並可先查詢你想看的款式當日是否在店。",
+        "createdAt": "2026-12-02T05:46:13.707Z",
+        "status": "completed",
+        "model": "deepseek-flash",
+        "revision": 1,
+        "durationMs": 3209,
+        "usage": {
+          "prompt_tokens": 7698,
+          "completion_tokens": 67,
+          "total_tokens": 7765,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 7698
+        }
+      }
+    ],
+    "status": "completed",
+    "userVersion": 1,
+    "readVersion": 1,
+    "notes": "",
+    "followUp": false,
+    "error": null
+  }
+]
