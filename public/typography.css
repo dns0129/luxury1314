@@ -30,3 +30,5 @@ body {
 :where(.product__price, .stock-prices dd, .metric strong, time) {
   font-variant-numeric: tabular-nums;
 }
+
+.inquiry-receipt { display:block; margin-top:.4em; font:500 .8em/1.4 var(--font-ui); }

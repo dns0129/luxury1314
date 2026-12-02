@@ -1,3 +1,4 @@
+import { dailyTrend } from "./dashboard-trends.mjs";
 const channelNames = new Map([
   ["whatsapp", "WhatsApp"],
   ["instagram", "Instagram"],
@@ -170,6 +171,15 @@ export function patrolFeed(all, params, demo, webhookConfigured) {
   const kind = params.get("kind") || "all";
   const peer = params.get("peer") || "0";
   const offset = Number(params.get("offset") || 0);
+  const hongKongMidnight = key => {
+    const day = params.get(key);
+    if (!day) return null;
+    return Date.parse(timestamp(day + "T00:00:00+08:00"));
+  };
+  const from = hongKongMidnight("from");
+  const to = hongKongMidnight("to");
+  if (from !== null && to !== null && from > to)
+    throw new TypeError("開始日期不能晚於結束日期");
   if (channel !== "all" && !channelNames.has(channel)) throw new TypeError("渠道無效");
   if (kind !== "all" && !kinds.includes(kind)) throw new TypeError("記錄類型無效");
   if (!["0", "1"].includes(peer)) throw new TypeError("同行篩選值無效");
@@ -184,7 +194,12 @@ export function patrolFeed(all, params, demo, webhookConfigured) {
   });
   const counts = {all: 0, outgoing: 0, incoming: 0, found: 0};
   const matches = [];
+  const savedOrigins = new Set(all.filter(item => item.kind === "found" && item.originId).map(item => item.originId));
   for (const item of all) {
+    if (from !== null || to !== null) {
+      const time = Date.parse(item.occurredAt);
+      if (from !== null && time < from || to !== null && time >= to + 86400000) continue;
+    }
     if (channel !== "all" && item.channel !== channel) continue;
     if (peer === "1" && !item.isPeer) continue;
     if (q && ![item.contact, item.author, item.title, item.content, item.externalId, item.source, channelNames.get(item.channel)]
@@ -194,5 +209,10 @@ export function patrolFeed(all, params, demo, webhookConfigured) {
     if (kind === "all" || item.kind === kind) matches.push(item);
   }
   matches.sort((a, b) => b.occurredAt.localeCompare(a.occurredAt) || a.id.localeCompare(b.id));
-  return {items: matches.slice(offset, offset + 30), total: matches.length, counts, channels, demo};
+  const items = matches.slice(offset, offset + 30).map(item => ({
+    ...item, saved: item.kind === "found" || savedOrigins.has(item.id) ||
+      Boolean(item.mergedIds?.some(id => savedOrigins.has(id))),
+  }));
+  return {items, total: matches.length, counts, channels, demo,
+    trend: dailyTrend(matches, "occurredAt", to ?? Math.max(Date.now(), from ?? 0), from)};
 }

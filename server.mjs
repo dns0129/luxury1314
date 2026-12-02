@@ -12,9 +12,12 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
+  handoffsEnabled,
   initializeWorkspace,
   handleCustomerChat,
   handleAdmin,
+  handleCatalog,
+  handleRequests,
   recordWhatsAppPatrolMessages,
   readBody,
   json,
@@ -172,8 +175,15 @@ async function handleLive(res) {
 
 async function serveStatic(req, res) {
   const url = new URL(req.url, "http://localhost");
-  let rel = decodeURIComponent(url.pathname);
-  if (rel === "/admin") rel = "/admin/";
+  let rel = path.posix.normalize(decodeURIComponent(url.pathname));
+  if (!handoffsEnabled && /^\/admin\/requests(?:\/|$)/.test(rel)) {
+    res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" });
+    return res.end("門市交班暫停使用");
+  }
+  if (/^\/(?:mobile|admin(?:\/(?:mobile|products|patrol|requests))?)$/.test(rel)) {
+    res.writeHead(308, { Location: rel + "/" + url.search });
+    return res.end();
+  }
   if (rel.endsWith("/")) rel += "index.html";
   const file = path.normalize(path.join(PUBLIC_DIR, rel));
   if (!file.startsWith(PUBLIC_DIR + path.sep)) {
@@ -200,6 +210,12 @@ http
       const url = new URL(req.url, "http://localhost");
       if (url.pathname === "/webhooks/whatsapp/patrol")
         return await handleWhatsAppPatrol(req, res, url, recordWhatsAppPatrolMessages);
+      if (url.pathname === "/api/catalog" || url.pathname.startsWith("/api/catalog/"))
+        return await handleCatalog(req, res, url);
+      if (url.pathname === "/api/requests" || url.pathname.startsWith("/api/requests/")) {
+        if (req.method === "POST" && rateLimited(req.socket.remoteAddress)) return json(res, 429, {error:"提交過於頻密，請稍後再試"});
+        return await handleRequests(req, res, url);
+      }
       if (url.pathname.startsWith("/api/admin/"))
         return await handleAdmin(req, res, url);
       if (req.method === "POST" && url.pathname === "/api/chat")
@@ -222,13 +238,14 @@ http
         /設定|填寫|格式|字元|靈活度|回覆長度|額外參數|過大|啟用狀態/.test(
           error.message,
         );
-      json(res, invalid ? 400 : 500, {
-        error: invalid ? error.message : "服務暫時未能完成操作，請稍後再試。",
+      const expected = [400, 401, 403, 404, 409, 413, 415, 422, 429, 502, 503].includes(error.statusCode);
+      json(res, expected ? error.statusCode : invalid ? 400 : 500, {
+        error: expected || invalid ? error.message : "服務暫時未能完成操作，請稍後再試。",
       });
     }
   })
-  .listen(PORT, () => {
-    console.log(`1314 Luxury 網站已啟動：http://localhost:${PORT}`);
+  .listen(PORT, process.env.LISTEN_HOST || undefined, () => {
+    console.log(`1314 Luxury 網站已啟動：http://127.0.0.1:${PORT}`);
     console.log(
       FB_PAGE_ID && FB_PAGE_TOKEN
         ? "直播：已連接 Facebook 專頁"

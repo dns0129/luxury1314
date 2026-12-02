@@ -3,17 +3,18 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <script src="./device-entry.js" data-mobile="./mobile/"></script>
   <title>1314 Luxury｜尖沙咀名牌代購・二手寄賣回收・只售正品</title>
   <meta name="description" content="1314 Luxury — 成立九年嘅歐洲專業代購團隊。尖沙咀持牌實體店，名牌代購、二手寄賣、收購回收，100% 正品保證，Worldwide Shipping。" />
   <meta property="og:title" content="1314 Luxury｜European Luxury · Pre-owned · Authentic" />
   <meta property="og:description" content="不只是包包奢侈，而是讓你整個人變成奢侈品。" />
   <meta property="og:image" content="/img/logo.jpg" />
   <meta name="theme-color" content="#fbf6f4" />
-  <link rel="icon" href="/img/ai-mark.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500&family=Noto+Sans+TC:wght@300;400;500&family=Noto+Serif+TC:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="icon" href="/img/ai-mark.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="./catalog-requests.css" />
 </head>
 <body class="is-loading">
   <!-- ============ 開場動畫 ============ -->
@@ -34,17 +35,17 @@
   <!-- ============ 導覽列 ============ -->
   <header class="nav" id="nav">
     <nav class="nav__side" aria-label="主選單">
-      <a href="#maison">Maison</a>
-      <a href="#edit">The Edit</a>
-      <a href="#services">Services</a>
+      <a href="#maison">品牌</a>
+      <a href="#edit">精選二手</a>
+      <a href="#services">服務</a>
     </nav>
     <a class="nav__brand" href="#top" aria-label="1314 Luxury 首頁">
       <img src="/img/logo.jpg" alt="" width="34" height="34" />
       <span>1314 <i>Luxury</i></span>
     </a>
     <nav class="nav__side nav__side--end" aria-label="聯絡">
-      <a class="nav__live" id="navLive" href="#live"><i aria-hidden="true"></i><span>Live</span></a>
-      <a href="#boutique">Boutique</a>
+      <a class="nav__live" id="navLive" href="#live"><i aria-hidden="true"></i><span>直播</span></a>
+      <a href="#boutique">門市</a>
       <a href="https://www.instagram.com/1314luxury_forlady/" target="_blank" rel="noopener">Instagram</a>
       <a class="nav__wa" href="https://wa.me/85294177866" target="_blank" rel="noopener">WhatsApp</a>
     </nav>
@@ -63,7 +64,6 @@
             <span class="orb__core"><img src="/img/ai-mark.svg" alt="" width="120" height="120" draggable="false" /></span>
           </div>
           <h1 class="stage__brand">1314 LUXURY</h1>
-          <p class="stage__kicker"><span>Your Luxury Concierge</span></p>
           <p class="stage__greeting" id="greeting" aria-live="off">
             <span class="sr-only" id="greetingFull"></span>
             <span aria-hidden="true"><span id="greetingTyped"></span><i class="caret"></i></span>
@@ -94,26 +94,25 @@
         </button>
       </div>
 
-      <a class="scroll-cue" href="#maison"><span>Discover</span><i aria-hidden="true"></i></a>
+      <a class="scroll-cue" href="#maison"><span>認識品牌</span><i aria-hidden="true"></i></a>
     </section>
 
     <!-- ============ 01 品牌理念 ============ -->
     <section class="maison" id="maison">
       <div class="wrap">
-        <p class="label" data-reveal>01 — Maison</p>
-        <p class="manifesto" id="manifesto">不只是包包奢侈，<br />而是讓你整個人<br />變成奢侈品。</p>
+        <h2 class="manifesto" id="manifesto">不只是包包奢侈，<br />而是讓你整個人<br />變成奢侈品。</h2>
         <div class="maison__foot">
           <p class="maison__copy" data-reveal>1314 Luxury 由創辦人棋棋 Kaki 主理，擁有十年歐洲奢侈品牌經驗。我哋係成立九年嘅歐洲專業代購團隊，於尖沙咀設持牌實體店，為你搜羅經典與當季，亦提供二手寄賣及收購服務。</p>
           <a class="signature" href="https://www.instagram.com/kakichau_1009/" target="_blank" rel="noopener" data-reveal>
             <span class="signature__name">Kaki Chau</span>
-            <span class="signature__role">棋棋 · Founder ↗</span>
+            <span class="signature__role">創辦人棋棋 ↗</span>
           </a>
         </div>
         <ul class="facts">
-          <li data-reveal><strong data-count="9">9</strong><sup>+</sup><span>Years in Europe<br />歐洲代購團隊</span></li>
-          <li data-reveal><strong data-count="100">100</strong><sup>%</sup><span>Authentic<br />正牌正貨商標認證</span></li>
-          <li data-reveal><strong>TST</strong><span>Licensed Boutique<br />尖沙咀持牌實體店</span></li>
-          <li data-reveal><strong>∞</strong><span>Worldwide Shipping<br />全球寄送 · 門市面交</span></li>
+          <li data-reveal><strong data-count="9">9</strong><sup>+</sup><span>年代購經驗</span></li>
+          <li data-reveal><strong data-count="100">100</strong><sup>%</sup><span>正牌正貨商標認證</span></li>
+          <li data-reveal><strong>TST</strong><span>尖沙咀持牌實體店</span></li>
+          <li data-reveal><strong>∞</strong><span>全球寄送 · 門市面交</span></li>
         </ul>
       </div>
     </section>
@@ -122,123 +121,36 @@
     <section class="edit" id="edit">
       <div class="wrap">
         <header class="section-head">
-          <p class="label" data-reveal>02 — The Edit</p>
           <h2 data-reveal>精選二手</h2>
-          <p class="section-head__aside" data-reveal>每一件均經門市驗貨。<br />現貨與價錢隨時變動，以 WhatsApp 確認為準。</p>
         </header>
 
-        <!-- 展示方式：桌面 = 左邊固定「展台」＋右邊名錄；手機 = 橫向滑動畫廊。展台由 app.js 根據下面的產品自動生成 -->
-        <div class="showcase" id="showcase">
-          <div class="showcase__stage" id="stage" hidden>
-            <span class="showcase__ghost" id="plateNo" aria-hidden="true">01</span>
-            <button class="plate" id="plate" type="button" aria-label="放大睇產品相片">
-              <span class="plate__layers" id="plateLayers"></span>
-              <span class="plate__cond" id="plateCond"></span>
-              <span class="plate__cursor" aria-hidden="true">View</span>
-            </button>
-            <div class="plate__views" id="plateViews" aria-label="切換相片角度"></div>
-            <a class="seal" id="plateSeal" href="https://wa.me/85294177866" target="_blank" rel="noopener" aria-label="WhatsApp 查詢呢件貨品">
-              <svg viewBox="0 0 120 120" aria-hidden="true">
-                <defs><path id="sealArc" d="M60 60m-46 0a46 46 0 1 1 92 0a46 46 0 1 1-92 0" /></defs>
-                <text><textPath href="#sealArc" textLength="282">ENQUIRE VIA WHATSAPP · 1314 LUXURY · </textPath></text>
-              </svg>
-              <i aria-hidden="true">↗</i>
-            </a>
-            <p class="showcase__count" aria-hidden="true"><b id="plateIdx">01</b><span></span>04</p>
-          </div>
-
-          <div class="products" id="products">
-            <article class="product" data-reveal data-wa="https://wa.me/85294177866?text=%E4%BD%A0%E5%A5%BD%EF%BC%8C%E6%88%91%E6%83%B3%E6%9F%A5%E8%A9%A2%20Hermes%20Mini%20Evelyne%EF%BC%88%E5%A5%B6%E8%8C%B6%E8%89%B2%EF%BC%89">
-              <button class="product__media" type="button" aria-label="放大睇 Hermès Mini Evelyne">
-                <img src="/img/evelyne-1.jpg" alt="Hermès Mini Evelyne 奶茶色 正面" loading="lazy" />
-                <img class="alt" src="/img/evelyne-2.jpg" alt="Hermès Mini Evelyne 奶茶色 背面" loading="lazy" />
-                <span class="product__cond">98%</span>
-              </button>
-              <div class="product__info">
-                <p class="product__no">N°01 · Hermès</p>
-                <h3>Mini Evelyne</h3>
-                <p class="product__spec">奶茶色 · 銀扣 · U Stamp · 編織帶 · Full set 有單</p>
-                <div class="product__foot">
-                  <p class="product__price">HK$19,500</p>
-                  <a class="product__ask" href="https://wa.me/85294177866?text=%E4%BD%A0%E5%A5%BD%EF%BC%8C%E6%88%91%E6%83%B3%E6%9F%A5%E8%A9%A2%20Hermes%20Mini%20Evelyne%EF%BC%88%E5%A5%B6%E8%8C%B6%E8%89%B2%EF%BC%89" target="_blank" rel="noopener">WhatsApp 查詢 <span aria-hidden="true">→</span></a>
-                </div>
-              </div>
-            </article>
-
-            <article class="product" data-reveal data-wa="https://wa.me/85294177866?text=%E4%BD%A0%E5%A5%BD%EF%BC%8C%E6%88%91%E6%83%B3%E6%9F%A5%E8%A9%A2%20Hermes%20Birkin%2025%EF%BC%88%E6%9D%8F%E4%BB%81%E7%B6%A0%EF%BC%89">
-              <button class="product__media" type="button" aria-label="放大睇 Hermès Birkin 25">
-                <img src="/img/birkin25.jpg" alt="Hermès Birkin 25 杏仁綠" loading="lazy" />
-                <span class="product__cond">90%</span>
-              </button>
-              <div class="product__info">
-                <p class="product__no">N°02 · Hermès</p>
-                <h3>Birkin 25</h3>
-                <p class="product__spec">杏仁綠 · 銀扣 · Togo · B Stamp · Full set 有單</p>
-                <div class="product__foot">
-                  <p class="product__price is-ask">Price on request</p>
-                  <a class="product__ask" href="https://wa.me/85294177866?text=%E4%BD%A0%E5%A5%BD%EF%BC%8C%E6%88%91%E6%83%B3%E6%9F%A5%E8%A9%A2%20Hermes%20Birkin%2025%EF%BC%88%E6%9D%8F%E4%BB%81%E7%B6%A0%EF%BC%89" target="_blank" rel="noopener">WhatsApp 查詢 <span aria-hidden="true">→</span></a>
-                </div>
-              </div>
-            </article>
-
-            <article class="product" data-reveal data-wa="https://wa.me/85294177866?text=%E4%BD%A0%E5%A5%BD%EF%BC%8C%E6%88%91%E6%83%B3%E6%9F%A5%E8%A9%A2%20Chanel%2022P%20Clutch%20with%20Chain%EF%BC%88Baby%20Blue%EF%BC%89">
-              <button class="product__media" type="button" aria-label="放大睇 Chanel 22P Clutch with Chain">
-                <img src="/img/chanel-1.jpg" alt="Chanel 22P Clutch with Chain Baby Blue" loading="lazy" />
-                <span class="product__cond">31 卡</span>
-              </button>
-              <div class="product__info">
-                <p class="product__no">N°03 · Chanel</p>
-                <h3>22P Clutch with Chain</h3>
-                <p class="product__spec">Baby Blue · 淡金扣 · 珍珠鏈條 · Full set 無單</p>
-                <div class="product__foot">
-                  <p class="product__price">HK$9,XXX</p>
-                  <a class="product__ask" href="https://wa.me/85294177866?text=%E4%BD%A0%E5%A5%BD%EF%BC%8C%E6%88%91%E6%83%B3%E6%9F%A5%E8%A9%A2%20Chanel%2022P%20Clutch%20with%20Chain%EF%BC%88Baby%20Blue%EF%BC%89" target="_blank" rel="noopener">WhatsApp 查詢 <span aria-hidden="true">→</span></a>
-                </div>
-              </div>
-            </article>
-
-            <article class="product" data-reveal data-wa="https://wa.me/85294177866?text=%E4%BD%A0%E5%A5%BD%EF%BC%8C%E6%88%91%E6%83%B3%E6%9F%A5%E8%A9%A2%20Hermes%20Kelly%2028%EF%BC%88Blue%20Indigo%EF%BC%89">
-              <button class="product__media" type="button" aria-label="放大睇 Hermès Kelly 28">
-                <img src="/img/kelly-3.jpg" alt="Hermès Kelly 28 Blue Indigo" loading="lazy" />
-                <span class="product__cond">98%</span>
-              </button>
-              <div class="product__info">
-                <p class="product__no">N°04 · Hermès</p>
-                <h3>Kelly 28</h3>
-                <p class="product__spec">76 Blue Indigo · 金扣 · Epsom · Full set 有單</p>
-                <div class="product__foot">
-                  <p class="product__price is-ask">Price on request</p>
-                  <a class="product__ask" href="https://wa.me/85294177866?text=%E4%BD%A0%E5%A5%BD%EF%BC%8C%E6%88%91%E6%83%B3%E6%9F%A5%E8%A9%A2%20Hermes%20Kelly%2028%EF%BC%88Blue%20Indigo%EF%BC%89" target="_blank" rel="noopener">WhatsApp 查詢 <span aria-hidden="true">→</span></a>
-                </div>
-              </div>
-            </article>
-
-          </div>
-          <div class="showcase__progress" aria-hidden="true"><i id="railBar"></i></div>
+        <div class="catalog-tools">
+          <div id="catalogBrands" class="catalog-brands" role="group" aria-label="按品牌篩選"></div>
+          <label class="catalog-search">
+            <span class="sr-only">搜尋貨號、品牌或款式</span>
+            <span class="catalog-search__icon" aria-hidden="true"></span>
+            <input id="catalogSearch" type="search" placeholder="搜尋貨號、品牌或款式" autocomplete="off" />
+          </label>
         </div>
+        <div class="catalog-status"><span id="catalogNotice" role="status">正在讀取商品…</span>
+          <button type="button" class="product__ask" id="retryCatalog" hidden>重新載入</button>
+        </div>
+        <div class="products" id="products" hidden></div>
 
-        <div class="edit__more" data-reveal>
+        <div class="edit__more">
+          <button class="line-link" type="button" id="checkRequests">查詢補圖及預約進度</button>
           <a class="line-link" href="https://www.instagram.com/1314luxury_forlady/" target="_blank" rel="noopener">喺 Instagram 睇更多新貨 <span aria-hidden="true">→</span></a>
         </div>
       </div>
     </section>
-
-    <!-- ============ 跑馬燈 ============ -->
-    <div class="marquee" aria-hidden="true">
-      <div class="marquee__track" id="marquee">
-        <span>Hermès</span><i>✦</i><span>Chanel</span><i>✦</i><span>Pre-owned</span><i>✦</i><span>100% Authentic</span><i>✦</i><span>Worldwide</span><i>✦</i>
-        <span>Hermès</span><i>✦</i><span>Chanel</span><i>✦</i><span>Pre-owned</span><i>✦</i><span>100% Authentic</span><i>✦</i><span>Worldwide</span><i>✦</i>
-      </div>
-    </div>
 
     <!-- ============ 03 直播間（Facebook 專頁直播） ============ -->
     <section class="live" id="live">
       <div class="grain" aria-hidden="true"></div>
       <div class="wrap live__grid">
         <div class="live__info">
-          <p class="label" data-reveal>03 — Live</p>
-          <h2 data-reveal>直播間<small>The Live Salon</small></h2>
-          <p class="live__copy" data-reveal>我哋不定期喺 Facebook 專頁開直播：即場睇新貨、睇細節，留言即時查詢。錯過咗，亦可以隨時重溫。</p>
+          <h2 data-reveal>直播間</h2>
+          <p class="live__copy" data-reveal>喺 Facebook 睇新貨、問細節，直播期間可以留言查詢。</p>
           <p class="live__status" id="liveStatus" data-reveal><i aria-hidden="true"></i><span>目前未開播 · 可重溫最近直播</span></p>
           <div class="live__actions" data-reveal>
             <a class="btn btn--light" id="liveGo" href="https://www.facebook.com/1314LuxuryForLady/live_videos" target="_blank" rel="noopener"><span>進入 Facebook 直播間</span></a>
@@ -264,36 +176,31 @@
     <section class="services" id="services">
       <div class="wrap">
         <header class="section-head">
-          <p class="label" data-reveal>04 — Services</p>
-          <h2 data-reveal>一站式名牌服務</h2>
+          <h2 data-reveal>門市服務</h2>
         </header>
 
-        <ol class="service-list">
+        <ul class="service-list">
           <li class="service" data-reveal>
-            <span class="service__no">01</span>
-            <h3>歐洲名牌代購<small>Personal Shopping in Europe</small></h3>
+            <h3>歐洲名牌代購</h3>
             <p>駐歐團隊直接入貨，經典款式與當季新品，為你逐一搜羅。</p>
             <a class="service__go" href="https://wa.me/85294177866?text=%E4%BD%A0%E5%A5%BD%EF%BC%8C%E6%88%91%E6%83%B3%E6%9F%A5%E8%A9%A2%E6%AD%90%E6%B4%B2%E4%BB%A3%E8%B3%BC" target="_blank" rel="noopener" aria-label="查詢歐洲代購">→</a>
           </li>
           <li class="service" data-reveal>
-            <span class="service__no">02</span>
-            <h3>二手寄賣<small>Consignment</small></h3>
+            <h3>二手寄賣</h3>
             <p>將閒置手袋交託我們，透過門市與社交平台為你尋找新主人。</p>
             <a class="service__go" href="https://wa.me/85294177866?text=%E4%BD%A0%E5%A5%BD%EF%BC%8C%E6%88%91%E6%83%B3%E5%AF%84%E8%B3%A3%E6%89%8B%E8%A2%8B" target="_blank" rel="noopener" aria-label="查詢二手寄賣">→</a>
           </li>
           <li class="service" data-reveal>
-            <span class="service__no">03</span>
-            <h3>名牌收購回收<small>We Buy Luxury</small></h3>
+            <h3>名牌收購</h3>
             <p>WhatsApp 傳送相片即可初步查詢，亦歡迎親臨門市免費查詢。</p>
             <a class="service__go" href="https://wa.me/85294177866?text=%E4%BD%A0%E5%A5%BD%EF%BC%8C%E6%88%91%E6%83%B3%E6%9F%A5%E8%A9%A2%E5%90%8D%E7%89%8C%E6%94%B6%E8%B3%BC" target="_blank" rel="noopener" aria-label="查詢名牌收購">→</a>
           </li>
           <li class="service" data-reveal>
-            <span class="service__no">04</span>
-            <h3>正品保證<small>Authenticity Guaranteed</small></h3>
+            <h3>正品保證</h3>
             <p>正牌正貨商標™ 認證商戶，歡迎親臨尖沙咀實體店驗貨。</p>
             <a class="service__go" href="#boutique" aria-label="查看門市資料">→</a>
           </li>
-        </ol>
+        </ul>
 
         <ol class="steps" aria-label="寄賣及收購流程">
           <li data-reveal><b>I</b><span>WhatsApp 傳送手袋相片</span></li>
@@ -308,12 +215,11 @@
     <section class="boutique" id="boutique">
       <div class="wrap boutique__grid">
         <div class="boutique__info">
-          <p class="label" data-reveal>05 — The Boutique</p>
-          <h2 data-reveal>歡迎親臨<br />尖沙咀門市</h2>
+          <h2 data-reveal>尖沙咀門市</h2>
           <dl data-reveal>
-            <dt>Address</dt>
+            <dt>地址</dt>
             <dd>尖沙咀北京道57號國都大廈803室<small>港鐵尖沙咀站 H 出口 · 國際廣場對面</small></dd>
-            <dt>Hours</dt>
+            <dt>營業時間</dt>
             <dd>星期一至星期六 12:00 – 20:00</dd>
             <dt>WhatsApp</dt>
             <dd><a href="https://wa.me/85294177866" target="_blank" rel="noopener">+852 9417 7866</a></dd>
@@ -338,12 +244,11 @@
   <footer class="footer">
     <div class="wrap">
       <div class="footer__top">
-        <p class="footer__line">為你帶來更優質嘅服務體驗。</p>
         <nav class="footer__links" aria-label="社交平台">
           <a href="https://www.instagram.com/1314luxury_forlady/" target="_blank" rel="noopener">Instagram</a>
-          <a href="https://www.instagram.com/kakichau_1009/" target="_blank" rel="noopener">Founder</a>
+          <a href="https://www.instagram.com/kakichau_1009/" target="_blank" rel="noopener">創辦人</a>
           <a href="https://www.facebook.com/1314LuxuryForLady/" target="_blank" rel="noopener">Facebook</a>
-          <a href="https://www.facebook.com/1314LuxuryForLady/live_videos" target="_blank" rel="noopener">Live</a>
+          <a href="https://www.facebook.com/1314LuxuryForLady/live_videos" target="_blank" rel="noopener">直播</a>
           <a href="https://www.threads.com/@1314luxury_preowned" target="_blank" rel="noopener">Threads</a>
           <a href="https://wa.me/85294177866" target="_blank" rel="noopener">WhatsApp</a>
         </nav>
@@ -362,10 +267,31 @@
     <span class="fab__label">問問小助手</span>
   </button>
 
+  <dialog id="catalogDialog" class="catalog-dialog" aria-labelledby="catalogDialogTitle">
+    <div class="catalog-dialog__head">
+      <h2 id="catalogDialogTitle">門市跟進</h2>
+      <button type="button" id="closeCatalogDialog" class="catalog-close" aria-label="關閉視窗">×</button>
+    </div>
+    <p id="requestProduct" class="request-product" hidden></p>
+    <form id="requestForm" hidden>
+      <label id="timeField" hidden>期望到店時間（香港）
+        <input id="requestTime" type="datetime-local" />
+      </label>
+      <label><span id="requestNoteLabel">備註（選填）</span>
+        <textarea id="requestNote" rows="3" maxlength="1000"></textarea>
+      </label>
+      <p class="request-help" id="requestHelp"></p>
+      <button type="submit" class="btn" id="submitRequest"><span>提交申請</span></button>
+    </form>
+    <p id="requestFeedback" role="status" tabindex="-1" hidden></p>
+    <div id="requestList"></div>
+    <button type="button" id="refreshRequests" class="line-link" hidden>更新進度</button>
+  </dialog>
+
   <!-- ============ 產品大圖（可放大睇細節） ============ -->
   <dialog class="lightbox" id="lightbox" aria-label="產品大圖">
-    <button class="lightbox__close" id="lbClose" type="button">Close <span aria-hidden="true">✕</span></button>
-    <div class="lightbox__view" id="lbView"><img id="lbImg" src="" alt="" draggable="false" /></div>
+    <button class="lightbox__close" id="lbClose" type="button">關閉 <span aria-hidden="true">✕</span></button>
+    <button type="button" class="lightbox__view" id="lbView" aria-label="放大相片" aria-pressed="false"><img id="lbImg" alt="" draggable="false" /></button>
     <p class="lightbox__tip" aria-hidden="true">點一下放大 · 移動睇細節</p>
     <div class="lightbox__bar">
       <p class="lightbox__cap"><span id="lbNo"></span><b id="lbName"></b><em id="lbSpec"></em></p>
@@ -384,6 +310,7 @@
   </a>
 
   <script src="/fluid.js" defer></script>
-  <script src="/app.js" defer></script>
+  <script type="module" src="./app.js"></script>
+  <script type="module" src="./catalog.js"></script>
 </body>
 </html>

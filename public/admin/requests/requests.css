@@ -1,0 +1,29 @@
+.request-body {
+  padding: 0 24px 22px;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.request-body .visitor-info { margin: 12px 0 18px; gap: 8px; }
+.request-actions { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 18px; }
+.request-actions .button { min-height: 40px; padding: 7px 12px; }
+.request-note { margin: 12px 0; line-height: 1.7; overflow-wrap: anywhere; white-space: pre-wrap; }
+.request-link { color: var(--rose-deep); text-decoration: underline; text-underline-offset: 3px; }
+.request-history { margin: 8px 0 0; padding-left: 1.4em; font-size: 12px; }
+.request-history li { margin: 7px 0; line-height: 1.6; overflow-wrap: anywhere; }
+.request-history time { display: block; }
+.request-photo { display: block; width: auto; max-width: 100%; max-height: 300px; object-fit: contain; border-radius: 6px; margin: 10px 0; }
+.request-body h3 { color: var(--rose-deep); }
+.scope-controls select { width: 45%; }
+#editor input, #editor textarea, #editor select { min-width: 0; }
+@media (max-width: 650px) {
+  .request-body { padding-inline: 15px; }
+  .request-actions .button { min-height: 44px; }
+}
+
+.team-management { margin-bottom: 1rem; border-bottom: 1px solid var(--line); padding: .4rem 0 .65rem; }
+.team-management summary { cursor: pointer; width: fit-content; }
+.team-form, .team-member { display: flex; align-items: flex-end; flex-wrap: wrap; gap: .8rem; margin: .7rem 0; }
+.team-form label { display: grid; gap: .3rem; }
+.team-form input { padding: .55rem; min-width: 0; max-width: 100%; border: 1px solid var(--line); background: var(--paper, white); font: inherit; }
+.team-member { align-items: center; }

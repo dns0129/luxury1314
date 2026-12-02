@@ -1,3 +1,7 @@
+import {openMessageSummary, closeMessageSummary} from "./message-summary.js";
+import { renderConversationTrend } from "./metrics-charts.js";
+import {mountChatDrawer, resetChatDrawer} from "./chat-drawer.js";
+import { isOwner, resumeDestination } from "./mobile/navigation.js";
 (() => {
   const $ = (selector) => document.querySelector(selector);
   const $$ = (selector) => [...document.querySelectorAll(selector)];
@@ -13,6 +17,8 @@
     listRequest: 0,
     detailRequest: 0,
     debugging: false,
+    noteDrafts: new Map(),
+    debugKey: "",
     debugHistory: [],
   };
   let toastTimer;
@@ -67,21 +73,57 @@
     return body;
   }
   function showLogin() {
+    document.querySelector(".home-fullscreen[open]")?.close();
+    if (state.debugKey) {
+      try { sessionStorage.removeItem(state.debugKey); } catch {}
+      state.debugKey = "";
+    }
+    state.noteDrafts.clear();
+    state.selected = null;
+    state.detail = null;
+    state.debugHistory = [];
+    state.settings = null;
+    state.dirty = false;
+    ++state.detailRequest;
+    ++state.listRequest;
+    $("#debugInput").value = "";
+    $("#internalNotes").value = "";
+    $("#systemPrompt").value = "";
+    $("#apiKey").value = "";
+    $("#chatMessages").replaceChildren();
+    $("#conversationItems").replaceChildren();
+    if (!$("#debugWelcome")) $("#debugMessages").replaceChildren();
+    $("#debugResult").hidden = true;
+    if (window.staffSignIn) { window.staffSignIn(); return; }
+    appliedUrl = "";
+    closeMessageSummary(false);
+    resetChatDrawer();
     $("#workspace").hidden = true;
     $("#loginView").hidden = false;
     $("#password").value = "";
   }
-  async function openWorkspace() {
+  async function openWorkspace(user) {
+    window.setWorkspaceHandoffs?.(user.handoffsEnabled);
+    const next = resumeDestination(new URLSearchParams(location.search).get("next"), isOwner(user), user.handoffsEnabled);
+    if (next && ["./products/", "./patrol/"].some(path => next.pathname === new URL(path, location.href).pathname)) {
+      location.replace(next);
+      return;
+    }
+    if (user?.role === "staff") {
+      const requests = new URL("./requests/", location.href);
+      location.replace(user.handoffsEnabled && next?.pathname === requests.pathname ? next : "./products/");
+      return;
+    }
     $("#loginView").hidden = true;
     $("#workspace").hidden = false;
-    $("#todayLabel").textContent = new Intl.DateTimeFormat("zh-HK", {
-      timeZone: "Asia/Hong_Kong",
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-    }).format(new Date());
-    await Promise.all([loadList(), loadSettings()]);
-    switchView(location.hash === "#studio" ? "studio" : "conversations");
+    mountChatDrawer();
+    restoreDebug(user.username);
+    const initial = await Promise.allSettled([loadList(), loadSettings()]);
+    if ($("#workspace").hidden) return;
+    applyLocation();
+    for (const result of initial) {
+      if (result.status === "rejected") toast(result.reason.message);
+    }
   }
   $("#loginForm").addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -89,7 +131,7 @@
     $("#loginBtn").disabled = true;
     $("#loginBtn").textContent = "正在登入…";
     try {
-      await api("/login", {
+      const user = await api("/login", {
         method: "POST",
         body: JSON.stringify({
           username: $("#username").value,
@@ -97,49 +139,114 @@
         }),
       });
       $("#password").value = "";
-      await openWorkspace();
+      await openWorkspace(user);
     } catch (error) {
       $("#loginError").textContent = error.message;
     } finally {
       $("#loginBtn").disabled = false;
-      $("#loginBtn").textContent = "登入工作台 ↗";
+      $("#loginBtn").textContent = "登入";
     }
   });
   $("#logoutBtn").addEventListener("click", async () => {
     if (state.dirty && !confirm("有尚未儲存的 AI 設定。確定登出？")) return;
     try {
       await api("/logout", { method: "POST", body: "{}" });
-      state.settings = null;
-      state.dirty = false;
-      state.selected = null;
-      state.detail = null;
-      state.debugHistory = [];
-      $("#chatMessages").replaceChildren();
-      $("#debugMessages").replaceChildren();
-      $("#conversationItems").replaceChildren();
-      $("#systemPrompt").value = "";
-      $("#apiKey").value = "";
       showLogin();
     } catch (error) {
       toast(error.message);
     }
   });
-  function switchView(view) {
-    const studio = view === "studio";
+  // Keep the page address, the browser history and the full-window content in sync.
+  const inboxWindow = $("#conversationWindow");
+  const debugWindow = $("#debugWindow");
+  const chatRoute = () => new URL(location.href).searchParams.get("chat");
+  const accountVisible = () => !$("#workspace").hidden;
+  let recentTrigger = null;
+  function navigate(view, chat = "", replace = false) {
+    closeMessageSummary(false);
+    const url = new URL(location.href);
+    const depth = chat ? (history.state?.homeDepth || 0) + 1 : 0;
+    url.searchParams.delete("sourceChat");
+    if (chat) url.searchParams.set("chat", chat);
+    else url.searchParams.delete("chat");
+    url.hash = view;
+    history[replace ? "replaceState" : "pushState"]({ homeDepth: depth }, "", url);
+    applyLocation();
+  }
+  function leaveFocus() {
+    const depth = history.state?.homeDepth;
+    if (depth > 0) history.go(-depth);
+    else navigate(location.hash === "#studio" ? "studio" : "conversations", "", true);
+  }
+  for (const dialog of [inboxWindow, debugWindow]) {
+    dialog.addEventListener("cancel", event => {
+      event.preventDefault();
+      leaveFocus();
+    });
+  }
+  $("#openInbox").onclick = () => {
+    recentTrigger = null;
+    navigate("conversations", "inbox");
+  };
+  $("#openDebug").onclick = () => navigate("studio", "test");
+  $("#closeInbox").onclick = $("#closeDebug").onclick = leaveFocus;
+  let appliedUrl = "";
+  function applyLocation() {
+    if (!accountVisible() || appliedUrl === location.href) return;
+    appliedUrl = location.href;
+    const studio = location.hash === "#studio";
+    const route = new URL(location.href).searchParams.has("sourceChat") ? null : chatRoute();
+    const inbox = !studio && (route === "inbox" || /^[a-zA-Z0-9_-]{1,100}$/.test(route || ""));
+    const debug = studio && route === "test";
+    document.title = "1314 Luxury · " + (debug ? "AI 試聊" : studio ? "AI 調試室" : inbox ? "客戶收件匣" : "客戶對話");
+    const wasInbox = inboxWindow.open;
+    const wasDebug = debugWindow.open;
+    if (!inbox && wasInbox) inboxWindow.close();
+    if (!debug && wasDebug) debugWindow.close();
     $("#conversationsView").hidden = studio;
     $("#studioView").hidden = !studio;
-    $("#breadcrumb").textContent = studio ? "AI 調試室" : "客戶對話";
-    $$(".nav-item[data-view]").forEach((button) => {
-      const selected = button.dataset.view === view;
-      button.classList.toggle("active", selected);
-      if (selected) button.setAttribute("aria-current", "page");
+    $$(".nav-item[data-view]").forEach(button => {
+      const active = button.dataset.view === (studio ? "studio" : "conversations");
+      button.classList.toggle("active", active);
+      if (active) button.setAttribute("aria-current", "page");
       else button.removeAttribute("aria-current");
     });
-    history.replaceState(null, "", studio ? "#studio" : "#conversations");
+    const dialog = debug ? debugWindow : inbox ? inboxWindow : null;
+    (dialog || document.body).append($("#toast"));
+    if (dialog && !dialog.open) dialog.showModal();
+    const thread = inbox && route !== "inbox";
+    $("#inbox").classList.toggle("has-selection", Boolean(thread));
+    if (thread) {
+      if (state.detail?.id !== route) {
+        $("#detailContent").hidden = true;
+        $("#emptyDetail").hidden = false;
+        $("#emptyDetail h2").textContent = "正在載入對話";
+        $("#emptyDetail p").textContent = "";
+      }
+      selectConversation(route).catch(error => {
+        if (chatRoute() !== route) return;
+        $("#emptyDetail h2").textContent = "無法讀取對話";
+        $("#emptyDetail p").textContent = error.message;
+      });
+    } else {
+      ++state.detailRequest;
+      state.selected = null;
+      if (inbox || wasInbox) loadList().catch(error => toast(error.message));
+    }
+    if (inbox || debug) {
+      const focus = debug ? $("#closeDebug") : thread ? $("#closeInbox") : $("#searchInput");
+      focus.focus({preventScroll:true});
+    } else if (wasInbox && !studio) {
+      const button = $$(".recent-row").find(row => row.dataset.chatId === recentTrigger);
+      (button || $("#openInbox")).focus({preventScroll:true});
+    } else if (wasDebug && studio) {
+      $("#openDebug").focus({preventScroll:true});
+    }
   }
-  $$(".nav-item[data-view]").forEach((button) =>
-    button.addEventListener("click", () => switchView(button.dataset.view)),
-  );
+  addEventListener("hashchange", applyLocation);
+  addEventListener("popstate", applyLocation);
+  $$(".nav-item[data-view]").forEach(button =>
+    button.addEventListener("click", () => navigate(button.dataset.view)));
   function serviceState(service) {
     $("#sideStatus").textContent = service.connected
       ? "AI 客服已啟用"
@@ -151,15 +258,17 @@
     const request = ++state.listRequest;
     const offset = append ? state.items.length : 0;
     try {
+      const searching = inboxWindow.open;
       const params = new URLSearchParams({
-        q: state.query,
-        filter: state.filter,
+        q: searching ? state.query : "",
+        filter: searching ? state.filter : "all",
         offset: String(offset),
       });
       const data = await api(`/conversations?${params}`);
       if (request !== state.listRequest) return;
       state.items = append ? [...state.items, ...data.items] : data.items;
       state.total = data.total;
+      renderConversationTrend(data.stats.trend || []);
       $("#statToday").textContent = data.stats.today;
       $("#statMessages").textContent = data.stats.messages;
       $("#statTotal").textContent = `來自 ${data.stats.total} 段對話`;
@@ -169,6 +278,7 @@
       $("#navUnread").hidden = !data.stats.unread;
       $("#updatedLabel").textContent = `${time(new Date())} 已更新`;
       serviceState(data.service);
+      if (!append && (!searching || (!state.query && state.filter === "all"))) renderRecent(data.items);
       renderList();
     } catch (error) {
       $("#updatedLabel").textContent = "更新失敗";
@@ -177,9 +287,49 @@
       throw error;
     }
   }
+  function renderRecent(items) {
+    const container = $("#recentItems");
+    const activeId = document.activeElement?.dataset.chatId;
+    container.replaceChildren();
+    if (!items.length) {
+      container.append(node("p", "list-empty", "等待第一位客戶的留言"));
+      return;
+    }
+    for (const chat of items.slice(0, 6)) {
+      const row = node("button", "recent-row");
+      row.type = "button";
+      row.dataset.chatId = chat.id;
+      const avatar = node("span", "visitor-avatar", chat.visitor.slice(-2));
+      const body = node("span", "recent-copy");
+      const title = node("strong", "", chat.visitor);
+      if (chat.unread) {
+        const mark = node("span", "unread-dot");
+        mark.setAttribute("aria-label", "未讀");
+        title.append(mark);
+      }
+      body.append(title, node("span", "", chat.title));
+      const meta = node("span", "recent-meta");
+      const stamp = node("time", "", dateTime(chat.updatedAt));
+      stamp.dateTime = chat.updatedAt;
+      meta.append(stamp, node("span", "", chat.followUp ? "待跟進" : statusLabels[chat.status] || chat.status));
+      row.append(avatar, body, meta);
+      row.onclick = () => {
+        recentTrigger = chat.id;
+        openMessageSummary({
+          title:chat.visitor,subtitle:"客戶對話摘要",
+          messages:chat.recentMessages.map(m => ({...m,author:m.role === "user" ? "客戶" : "AI 客服"})),
+          facts:[["訊息數目",chat.messageCount],["跟進",chat.followUp ? "待跟進" : "未標記"]],
+          openFull:() => navigate("conversations",chat.id),
+        },row);
+      };
+      container.append(row);
+      if (chat.id === activeId) row.focus({preventScroll:true});
+    }
+  }
   function renderList() {
     const container = $("#conversationItems");
     const scroll = container.scrollTop;
+    const focusedId = document.activeElement?.dataset.threadId;
     container.replaceChildren();
     $("#listCount").textContent = `${state.total} 段對話`;
     $("#loadMore").hidden = state.items.length >= state.total;
@@ -212,6 +362,7 @@
         `conversation-row${chat.id === state.selected ? " selected" : ""}`,
       );
       button.type = "button";
+      button.dataset.threadId = chat.id;
       button.setAttribute(
         "aria-label",
         `${chat.visitor}${chat.unread ? "，未讀" : ""}，${chat.title}`,
@@ -236,22 +387,13 @@
       );
       if (chat.followUp) body.append(node("span", "row-tag", "待跟進"));
       button.append(body);
-      button.addEventListener("click", () =>
-        selectConversation(chat.id).catch((error) => toast(error.message)),
-      );
+      button.addEventListener("click", () => navigate("conversations", chat.id));
       container.append(button);
+      if (chat.id === focusedId) button.focus({preventScroll:true});
     }
     container.scrollTop = scroll;
   }
   async function selectConversation(id, refresh = false) {
-    if (
-      !refresh &&
-      state.selected !== id &&
-      $("#internalNotes").value !== (state.detail?.notes || "") &&
-      state.selected &&
-      !confirm("內部備註尚未儲存。確定切換對話？")
-    )
-      return;
     const request = ++state.detailRequest;
     if (!refresh) state.selected = id;
     const chat = await api(`/conversations/${id}`);
@@ -261,15 +403,13 @@
       state.detail.id !== id ||
       state.detail.messages.length !== chat.messages.length ||
       state.detail.status !== chat.status;
-    const notesDirty =
-      state.detail?.id === id &&
-      $("#internalNotes").value !== state.detail.notes;
     state.detail = chat;
     $("#emptyDetail").hidden = true;
     $("#detailContent").hidden = false;
     if (!refresh) $("#inbox").classList.add("has-selection");
     $("#detailAvatar").textContent = chat.visitor.slice(-2);
     $("#detailTitle").textContent = chat.visitor;
+    document.title = "1314 Luxury · " + chat.visitor;
     $("#detailMeta").textContent =
       `${chat.source} · ${chat.userVersion} 則客戶訊息`;
     $("#detailState").textContent = statusLabels[chat.status] || chat.status;
@@ -279,7 +419,8 @@
       String(Boolean(chat.followUp)),
     );
     $("#followUpBtn").textContent = chat.followUp ? "已標記跟進 ✓" : "標記跟進";
-    if (!notesDirty) $("#internalNotes").value = chat.notes || "";
+    const notes = state.noteDrafts.get(id) ?? chat.notes ?? "";
+    if ($("#internalNotes").value !== notes) $("#internalNotes").value = notes;
     const info = $("#visitorInfo");
     info.replaceChildren();
     for (const [label, value] of [
@@ -369,7 +510,8 @@
     });
   }
   $("#backToList").addEventListener("click", () => {
-    $("#inbox").classList.remove("has-selection");
+    if (history.state?.homeDepth > 1) history.back();
+    else navigate("conversations", "inbox");
   });
   $("#followUpBtn").addEventListener("click", async () => {
     if (!state.detail) return;
@@ -390,6 +532,11 @@
       $("#followUpBtn").disabled = false;
     }
   });
+  $("#internalNotes").addEventListener("input", event => {
+    if (!state.detail || state.detail.id !== state.selected) return;
+    if (event.target.value === (state.detail.notes || "")) state.noteDrafts.delete(state.selected);
+    else state.noteDrafts.set(state.selected, event.target.value);
+  });
   $("#notesForm").addEventListener("submit", async (event) => {
     event.preventDefault();
     const id = state.selected;
@@ -402,6 +549,7 @@
         body: JSON.stringify({ notes }),
       });
       if (state.selected === id) state.detail.notes = notes;
+      if (state.noteDrafts.get(id) === notes) state.noteDrafts.delete(id);
       toast("備註已儲存");
     } catch (error) {
       toast(error.message);
@@ -467,6 +615,9 @@
       ? `上次儲存 ${dateTime(config.updatedAt)} · 版本 ${config.revision}`
       : "目前沿用網站原有設定。";
     serviceState(config);
+    $("#studioModel").textContent = config.model || "未設定";
+    $("#studioService").textContent = config.connected ? "已啟用" : config.enabled ? "待設定連線" : "已暫停";
+    $("#studioRevision").textContent = "v" + config.revision;
     state.dirty = false;
     $("#configState").textContent = "已儲存的設定";
   }
@@ -509,6 +660,29 @@
       $("#saveSettingsBtn").disabled = false;
     }
   });
+  function persistDebug() {
+    if (!state.debugKey) return;
+    try {
+      sessionStorage.setItem(state.debugKey, JSON.stringify({
+        draft:$("#debugInput").value, history:state.debugHistory,
+        result:$("#debugResult").hidden ? "" : $("#debugResult").textContent,
+      }));
+    } catch {}
+  }
+  function restoreDebug(username) {
+    state.debugKey = "1314-studio-tab:" + username;
+    let saved;
+    try { saved = JSON.parse(sessionStorage.getItem(state.debugKey)); } catch {}
+    if (!saved) return;
+    $("#debugInput").value = typeof saved.draft === "string" ? saved.draft : "";
+    if (Array.isArray(saved.history) && saved.history.length) {
+      state.debugHistory = saved.history.filter(m => ["user","assistant"].includes(m?.role) && typeof m.content === "string").slice(-20);
+      $("#debugMessages").replaceChildren(...state.debugHistory.map(m => messageElement(m)));
+      $("#debugResult").textContent = saved.result || "";
+      $("#debugResult").hidden = !saved.result;
+    }
+  }
+  $("#debugInput").addEventListener("input", persistDebug);
   function clearDebug() {
     if (state.debugging) return;
     state.debugHistory = [];
@@ -516,6 +690,7 @@
       node("div", "debug-welcome", "輸入問題，開始新的試聊。"),
     );
     $("#debugResult").hidden = true;
+    persistDebug();
   }
   $("#clearDebug").addEventListener("click", clearDebug);
   $$(".debug-suggestions button").forEach((button) =>
@@ -576,6 +751,7 @@
       $("#clearDebug").disabled = false;
       $("#debugSend").textContent = "測試回覆 ↗";
       box.scrollTop = box.scrollHeight;
+      persistDebug();
     }
   }
   $("#debugForm").addEventListener("submit", runDebug);
@@ -588,8 +764,7 @@
   addEventListener("beforeunload", (event) => {
     if (
       state.dirty ||
-      (state.selected &&
-        $("#internalNotes").value !== (state.detail?.notes || ""))
+      state.noteDrafts.size > 0
     ) {
       event.preventDefault();
       event.returnValue = "";

@@ -1,0 +1,19 @@
+.data-chart { margin: 12px 0 22px; padding: 18px 20px; border: 1px solid var(--line); border-radius: 10px; background: var(--white); min-width: 0; }
+.chart-heading { display: flex; gap: 8px 16px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; }
+.chart-heading h2 { font: 500 17px/1.4 var(--font-heading); margin: 0; }
+.chart-heading > span { color: var(--muted); font: 400 12px/1.5 var(--font-ui); }
+.daily-chart { position: relative; height: 109px; margin-top: 14px; }
+.daily-chart svg { display: block; width: 100%; height: 76px; border-bottom: 1px solid var(--line); background: repeating-linear-gradient(to top, transparent 0 24px, var(--line) 24px 25px); }
+.chart-fill { fill: var(--blush); opacity: .55; }
+.chart-line { fill: none; stroke: var(--rose-deep); stroke-width: 2; }
+.chart-axis { list-style: none; display: grid; grid-template-columns: repeat(var(--dates),1fr); height: 76px; position: absolute; inset: 0; padding: 0; margin: 0; }
+.chart-axis li { position: relative; text-align: center; }
+.chart-dot { position: absolute; left: 50%; transform: translate(-50%,-50%); width: 7px; height: 7px; border: 2px solid var(--rose-deep); background: var(--white); border-radius: 50%; }
+.chart-axis strong,.chart-axis time { position: absolute; left: 0; width: 100%; top: calc(100% + 2px); font: 600 12px/1.3 var(--font-ui); }
+.chart-axis time { top: calc(100% + 17px); font-weight: 400; color: var(--muted); }
+.inventory-distribution { list-style: none; display: grid; gap: 10px 24px; grid-template-columns: repeat(auto-fit,minmax(140px,1fr)); padding: 0; margin: 15px 0 2px; }
+.inventory-distribution li { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px; font-size: 13px; }
+.inventory-distribution strong { grid-column: 2; grid-row: 1; font: 600 21px/1 var(--font-brand); }
+.stock-track { grid-column: 1/-1; height: 4px; background: var(--paper-2); overflow: hidden; border-radius: 4px; }
+.stock-track > span { display: block; height: 100%; background: var(--rose-deep); }
+@media (max-width:640px) { .data-chart { padding: 13px; margin-bottom: 16px; } .inventory-distribution { grid-template-columns: repeat(2,minmax(0,1fr)); } }

@@ -8,73 +8,42 @@
     />
     <meta name="robots" content="noindex, nofollow" />
     <meta name="theme-color" content="#fbf6f4" />
+    <script src="../../device-entry.js"></script>
     <title>1314 Luxury · 商品管理</title>
-    <link rel="icon" href="/img/ai-mark.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Jost:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@400;500&display=swap"
-      rel="stylesheet"
-    />
+    <link rel="icon" href="/img/ai-mark.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/admin/admin.css" />
     <link rel="stylesheet" href="/admin/records.css" />
     <link rel="stylesheet" href="./products.css" />
+    <link rel="stylesheet" href="./intake.css" />
     <script defer src="/admin/workspace-shell.js"></script>
-    <script defer src="./products.js"></script>
+    <script type="module" src="./products.js"></script>
   </head>
   <body>
     <div class="workspace">
       <aside class="sidebar" data-workspace="products"></aside>
       <div class="main-shell">
-        <header class="topbar">
-          <span>Maison / <span id="breadcrumb">商品管理</span></span>
-          <div>
-            <time id="todayLabel"></time
-            ><span class="owner-indicator">店舖管理</span>
-          </div>
-        </header>
         <main>
-          <section class="view">
+          <section class="view" id="catalogView">
             <div class="page-heading">
-              <div>
-                <p class="display-title">The Inventory</p>
-                <h1>商品管理</h1>
-              </div>
+              <h1>商品管理</h1>
               <div class="heading-actions">
                 <span id="mode" class="muted"></span
                 ><button id="create" class="button primary" disabled>
-                  <span aria-hidden="true">＋</span> 新增商品
+                  <span aria-hidden="true">＋</span> 快速上架
                 </button>
               </div>
             </div>
-            <p id="notice" role="status" class="muted"></p>
-            <div class="metrics">
-              <div class="metric">
-                <span>全部商品</span><strong id="totalMetric">—</strong
-                ><small>商品檔案</small>
-              </div>
-              <div class="metric">
-                <span>在售</span><strong id="availableMetric">—</strong
-                ><small>可供查詢</small>
-              </div>
-              <div class="metric">
-                <span>預留</span><strong id="heldMetric">—</strong
-                ><small>已留貨</small>
-              </div>
-              <div class="metric">
-                <span>待整理</span><strong id="pendingMetric">—</strong
-                ><small>有待處理</small>
-              </div>
-            </div>
-            <div class="inbox" id="inbox">
-              <section class="conversation-list" aria-label="商品列表">
-                <div class="list-tools">
+            <p id="catalogMessage" role="status" class="muted"></p>
+            <section aria-label="商品目錄">
+              <div class="catalog-toolbar">
                   <label class="search"
                     ><span aria-hidden="true">⌕</span
                     ><input
                       id="search"
                       type="search"
-                      placeholder="搜尋款式、品牌或 SKU"
+                      placeholder="搜尋貨號、款式、規格或價格"
                       aria-label="搜尋商品"
                   /></label>
                   <label class="filter-select"
@@ -84,32 +53,109 @@
                       <option>在售</option>
                       <option>預留</option>
                       <option>待整理</option>
+                      <option>待核實</option>
                       <option>已售</option>
                     </select></label
                   >
-                </div>
-                <div class="list-items" id="list"></div>
-                <div class="list-footer">
-                  <span id="count"></span><span>商品名錄</span>
-                </div>
-              </section>
-              <section
-                class="conversation-detail"
-                aria-label="商品檔案"
-                id="detail"
-              ></section>
-            </div>
+                <span id="count" role="status" aria-atomic="true"></span>
+              </div>
+              <div id="productDistribution"></div>
+              <nav class="catalog-pager" id="catalogPager" aria-label="商品分頁" hidden>
+                <button class="button secondary" id="prevProducts" type="button">上一頁</button>
+                <span id="productPage" aria-live="polite"></span>
+                <button class="button secondary" id="nextProducts" type="button">下一頁</button>
+              </nav>
+              <div class="stock-grid" id="list"></div>
+            </section>
           </section>
+          <section class="view" id="productView" hidden>
+            <a id="backToProducts" class="product-back" href="./"><span aria-hidden="true">‹</span> 返回商品列表</a>
+            <div class="page-heading product-heading">
+              <div><p id="productRef" class="stock-ref"></p><h1 id="productName" tabindex="-1">商品詳情</h1></div>
+              <div class="heading-actions">
+                <span id="detailMode" class="muted"></span>
+                <button id="addFiles" type="button" class="button secondary" hidden>補充相片及憑證</button>
+                <button id="editProduct" type="button" class="button primary" hidden>編輯商品</button>
+              </div>
+            </div>
+            <p id="detailMessage" role="status" class="muted"></p>
+            <div id="productOverview" class="product-overview" hidden></div>
+            <section id="intakeRecord" class="dossier-section" aria-labelledby="recordTitle" hidden>
+              <h2 id="recordTitle">店內憑證與財務</h2>
+              <div id="recordBody"></div>
+              <p id="recordMessage" role="status"></p>
+            </section>
+            <section id="handoffs" class="dossier-section" aria-labelledby="handoffTitle" hidden>
+              <div class="dossier-head"><h2 id="handoffTitle">門市交班紀錄</h2><div class="product-actions" id="handoffActions"></div></div>
+              <div id="handoffRecords"></div>
+            </section>
+          </section>
+          <p id="notice" class="system-notice muted" role="status"></p>
         </main>
       </div>
     </div>
-    <dialog id="editor">
+    <dialog id="quickIntake" class="intake-sheet" aria-labelledby="quickTitle">
+      <form id="quickForm">
+        <header class="sheet-head">
+          <h2 id="quickTitle">快速上架</h2>
+          <button class="sheet-close" type="button" aria-label="關閉快速上架" data-close>×</button>
+        </header>
+        <div class="sheet-body">
+          <fieldset class="intake-section">
+            <legend>商品相片</legend>
+            <p class="section-note" id="uploadPhotoHint">首張為封面，可加入最多 6 張。</p>
+            <div id="productFiles" class="photo-strip"></div>
+            <div class="capture-actions">
+              <label class="file-action"><span aria-hidden="true">＋</span> 選取相片<input id="pickProduct" type="file" accept="image/*" multiple /></label>
+              <label class="file-action"><span aria-hidden="true">◎</span> 拍攝實物<input id="takeProduct" type="file" accept="image/*" capture="environment" /></label>
+            </div>
+          </fieldset>
+          <fieldset class="intake-section">
+            <legend>貨品資料</legend>
+            <div class="quick-fields">
+              <label>品牌<input name="brand" required maxlength="60" placeholder="例如 Hermès" /></label>
+              <label>款式名稱<input name="name" required maxlength="100" placeholder="例如 Mini Evelyne" /></label>
+              <label>公開標價<input name="price" maxlength="40" placeholder="例如 HK$19,500" /></label>
+              <label>貨號 SKU<input name="sku" maxlength="36" placeholder="留空自動編號" autocapitalize="characters" spellcheck="false" /></label>
+            </div>
+            <details class="extra-fields"><summary>補充規格、成色與配件</summary>
+              <div class="quick-fields">
+                <label>顏色、材質與細節<input name="details" maxlength="180" /></label>
+                <label>成色<input name="condition" maxlength="80" /></label>
+                <label>配件與單據<input name="accessories" maxlength="180" /></label>
+              </div>
+            </details>
+          </fieldset>
+          <fieldset class="intake-section">
+            <legend>店內憑證</legend>
+            <p class="section-note">發票、對話及其他文件只供後台查看。支援 JPG、PNG、WebP 或 PDF，每份最多 4 MB。</p>
+            <div class="evidence-pickers">
+              <label class="file-action">＋ 發票<input type="file" id="pickInvoice" accept="image/jpeg,image/png,image/webp,application/pdf" multiple /></label>
+              <label class="file-action">＋ 聊天截圖<input type="file" id="pickChat" accept="image/jpeg,image/png,image/webp,application/pdf" multiple /></label>
+              <label class="file-action">＋ 其他文件<input type="file" id="pickOther" accept="image/jpeg,image/png,image/webp,application/pdf" multiple /></label>
+            </div>
+            <ul id="privateFiles" class="file-list"></ul>
+            <label class="toggle-line"><input type="checkbox" name="extractFinance" /><span><strong>AI 辨識財務資料</strong><small id="quickAiHint"></small></span></label>
+          </fieldset>
+          <fieldset class="intake-section">
+            <legend>上架方式</legend>
+            <label class="toggle-line"><input type="checkbox" name="published" /><span><strong>立即在品牌官網展示</strong><small id="publishHint">開啟後以「在售」展示商品資料及相片。關閉可存為店內草稿。</small></span></label>
+          </fieldset>
+        </div>
+        <footer class="sheet-foot"><p id="quickMessage" role="status"></p><button class="button primary" id="quickSubmit">儲存草稿</button></footer>
+      </form>
+    </dialog>
+    <dialog id="photoViewer" aria-labelledby="viewerCaption">
+      <img id="viewerImage" alt="" />
+      <div class="viewer-tools">
+        <strong id="viewerCaption"></strong>
+        <button id="photoClose" type="button" autofocus>關閉</button>
+      </div>
+    </dialog>
+    <dialog id="editor" aria-labelledby="editTitle">
       <form id="form">
         <div class="form-heading">
-          <div>
-            <p class="form-eyebrow">Product record</p>
-            <h2 id="editTitle">新增商品</h2>
-          </div>
+          <h2 id="editTitle">新增商品</h2>
           <button id="cancel" type="button" aria-label="關閉">×</button>
         </div>
         <div class="fields">
@@ -122,6 +168,7 @@
           ><label
             >商品狀態<select name="status">
               <option>待整理</option>
+              <option>待核實</option>
               <option>在售</option>
               <option>預留</option>
               <option>已售</option>
@@ -152,6 +199,10 @@
               accept="image/jpeg,image/png,image/webp"
             /><small>選取新相片可替換現有主圖。</small></label
           >
+          <label class="span publish-row">
+            <input type="checkbox" name="published" /> 在品牌官網展示
+          </label>
+          <small class="span field-help">展示後，顧客可查看貨號、相片、公開標價、配件及商品狀態。待整理商品只供店內查看。</small>
         </div>
         <p id="formError" role="alert"></p>
         <button class="button primary" id="save">儲存商品</button>

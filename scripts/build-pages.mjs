@@ -1,7 +1,7 @@
 import { cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { sampleProducts } from "../backend/products.mjs";
+import { sampleProducts, publicProduct, demoProduct } from "../backend/products.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const out = path.join(root, "_site");
@@ -18,6 +18,7 @@ async function buildDirectory(relative = "") {
   for (const entry of entries) {
     if (entry.name.startsWith(".")) continue;
     const name = path.join(relative, entry.name);
+    if (name === "admin/requests") continue;
     const source = path.join(root, "public", name);
     const target = path.join(out, name);
     if (entry.isDirectory()) {
@@ -64,5 +65,9 @@ await writeFile(path.join(out, "live.json"), JSON.stringify({
   live: Boolean(liveUrl), liveUrl, pageUrl: facebookUrl(config.pageUrl), replays,
 }));
 await writeFile(path.join(out, "admin/products/sample-products.json"), JSON.stringify(
-  sampleProducts.map(product => ({ ...product, image: prefix + product.image })),
+  sampleProducts.map(product => demoProduct(product, prefix)),
 ));
+
+await writeFile(path.join(out, "catalog.json"), JSON.stringify({
+  items: sampleProducts.map(item => publicProduct(item, prefix)).filter(Boolean),
+}));

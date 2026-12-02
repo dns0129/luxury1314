@@ -8,15 +8,13 @@
     />
     <meta name="robots" content="noindex, nofollow" />
     <meta name="theme-color" content="#fbf6f4" />
+    <script src="../device-entry.js" data-mobile="./mobile/" data-keep-hash="conversations studio"></script>
     <title>1314 Luxury · 客服管理</title>
-    <link rel="icon" href="/img/ai-mark.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Jost:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@400;500&display=swap"
-      rel="stylesheet"
-    />
+    <link rel="icon" href="/img/ai-mark.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/admin/admin.css" />
+    <link rel="stylesheet" href="/admin/home-views.css" />
     <script src="/admin/workspace-shell.js" defer></script>
     <script type="module" src="/admin/workspace.js"></script>
   </head>
@@ -25,24 +23,17 @@
       <section class="login-art" aria-label="1314 Luxury">
         <a class="wordmark" href="/">1314 <i>Luxury</i></a>
         <div class="login-emblem">
-          <img src="/img/ai-mark.svg" alt="1314 Luxury 品牌標誌" />
+          <span class="login-mark">
+            <img src="/img/ai-mark.svg" alt="1314 Luxury 品牌標誌" />
+          </span>
         </div>
-        <div>
-          <p class="login-title">The art of<br /><i>conversation.</i></p>
-          <p class="login-caption">每一份信任，都從細心聆聽開始。</p>
-        </div>
-        <span class="login-foot">1314 Luxury · Hong Kong</span>
       </section>
       <main class="login-main">
         <form id="loginForm" class="login-form">
-          <img
-            class="login-mobile-mark"
-            src="/img/ai-mark.svg"
-            alt="1314 Luxury"
-          />
-          <p class="small-brand">1314 Luxury</p>
-          <h1>歡迎回來</h1>
-          <p class="muted">登入你的私人客服工作台。</p>
+          <span class="login-mark login-mobile-mark">
+            <img src="/img/ai-mark.svg" alt="1314 Luxury" />
+          </span>
+          <h1>登入工作台</h1>
           <label for="username">帳號</label
           ><input
             id="username"
@@ -61,7 +52,7 @@
           />
           <p id="loginError" class="field-error" role="alert"></p>
           <button class="button primary" id="loginBtn" type="submit">
-            登入工作台 <span aria-hidden="true">↗</span>
+            登入
           </button>
           <a class="back-site" href="/">返回品牌網站</a>
         </form>
@@ -70,20 +61,10 @@
     <div id="workspace" class="workspace" hidden>
       <aside class="sidebar" data-workspace="home"></aside>
       <div class="main-shell">
-        <header class="topbar">
-          <span>Maison / <span id="breadcrumb">客戶對話</span></span>
-          <div>
-            <time id="todayLabel"></time
-            ><span class="owner-indicator">店舖管理</span>
-          </div>
-        </header>
         <main>
           <section id="conversationsView" class="view">
             <div class="page-heading">
-              <div>
-                <p class="display-title">The Concierge</p>
-                <h1>客戶對話</h1>
-              </div>
+              <h1>客戶對話</h1>
               <div class="heading-actions">
                 <span id="updatedLabel" class="muted">正在讀取</span
                 ><button id="refreshBtn" class="button secondary">
@@ -101,15 +82,27 @@
                 ><small id="statTotal">全部對話</small>
               </div>
               <div class="metric">
-                <span>未讀對話</span><strong id="statUnread">—</strong
-                ><small>等待你細閱</small>
+                <span>未讀對話</span><strong id="statUnread">—</strong>
               </div>
               <div class="metric">
                 <span>待跟進</span><strong id="statFollowUp">—</strong
-                ><small>已標記或回覆異常</small>
+                ><small>已標記跟進</small>
               </div>
             </div>
-            <div class="inbox" id="inbox">
+            <div id="conversationTrend"></div>
+            <section class="home-panel recent-panel" aria-labelledby="recentTitle">
+              <header class="panel-heading">
+                <h2 id="recentTitle">最近對話</h2>
+                <button id="openInbox" class="button secondary" aria-controls="conversationWindow">開啟收件匣 <span aria-hidden="true">↗</span></button>
+              </header>
+              <div id="recentItems" class="recent-items"><p class="list-empty">暫無對話摘要</p></div>
+            </section>
+            <dialog id="conversationWindow" class="home-fullscreen" aria-labelledby="conversationWindowTitle">
+              <header class="focus-header">
+                <button id="closeInbox" class="focus-back" type="button" autofocus>‹ 返回看板</button>
+                <h1 id="conversationWindowTitle">客戶收件匣</h1>
+              </header>
+              <div class="inbox" id="inbox">
               <section class="conversation-list" aria-label="客戶對話列表">
                 <div class="list-tools">
                   <label class="search"
@@ -151,9 +144,8 @@
                   <div class="empty-mark">
                     <img src="/img/ai-mark.svg" alt="" />
                   </div>
-                  <p class="empty-serif">A closer conversation.</p>
-                  <h2>從一段對話開始</h2>
-                  <p>選擇左側對話，查看客戶的完整留言與 AI 回覆。</p>
+                  <h2>選擇對話</h2>
+                  <p>查看客戶留言及 AI 回覆。</p>
                   <a href="/" target="_blank" rel="noopener" class="text-link"
                     >前往網站試聊 <span aria-hidden="true">↗</span></a
                   >
@@ -162,10 +154,10 @@
                   <header class="detail-header">
                     <button
                       id="backToList"
-                      class="icon-button mobile-back"
+                      class="focus-back"
                       aria-label="返回對話列表"
                     >
-                      ←
+                      ‹ 列表
                     </button>
                     <div class="detail-person">
                       <span class="visitor-avatar" id="detailAvatar"></span>
@@ -241,14 +233,12 @@
                   </footer>
                 </div>
               </section>
-            </div>
+              </div>
+            </dialog>
           </section>
           <section id="studioView" class="view" hidden>
             <div class="page-heading">
-              <div>
-                <p class="display-title">The AI Atelier</p>
-                <h1>AI 調試室</h1>
-              </div>
+              <h1>AI 調試室</h1>
               <div class="heading-actions">
                 <span id="configState" class="muted">已儲存的設定</span
                 ><button
@@ -265,8 +255,7 @@
               <form id="settingsForm" class="settings-panel">
                 <div class="panel-heading">
                   <div>
-                    <h2>調整你的私人顧問</h2>
-                    <p>設定語氣、店舖知識與回覆方式。</p>
+                    <h2>客服設定</h2>
                   </div>
                   <span class="mini-mark" aria-hidden="true">✧</span>
                 </div>
@@ -284,9 +273,6 @@
                     />
                   </div>
                   <label for="systemPrompt">AI 指令與店舖知識</label>
-                  <p class="field-help">
-                    你希望小助手如何回應，以及可以參考的店舖資訊。
-                  </p>
                   <textarea
                     id="systemPrompt"
                     class="prompt-editor"
@@ -349,12 +335,27 @@
                   <p id="settingsSavedAt" class="field-help"></p>
                 </div>
               </form>
+              <aside class="home-panel studio-overview" aria-labelledby="studioSummaryTitle">
+                <header class="panel-heading"><h2 id="studioSummaryTitle">運行概況</h2></header>
+                <dl class="studio-facts">
+                  <div><dt>已儲存的模型</dt><dd id="studioModel">—</dd></div>
+                  <div><dt>客服狀態</dt><dd id="studioService">—</dd></div>
+                  <div><dt>設定版本</dt><dd id="studioRevision">—</dd></div>
+                </dl>
+                <div class="studio-test-action">
+                  <button id="openDebug" class="button secondary" aria-controls="debugWindow">開啟試聊 <span aria-hidden="true">↗</span></button>
+                  <p class="field-help">試聊使用目前表單中的設定。</p>
+                </div>
+              </aside>
+            </div>
+            <dialog id="debugWindow" class="home-fullscreen" aria-labelledby="debugWindowTitle">
+              <header class="focus-header">
+                <button id="closeDebug" class="focus-back" type="button" autofocus>‹ 返回調試室</button>
+                <h1 id="debugWindowTitle">AI 試聊</h1>
+              </header>
               <section class="debug-panel" aria-label="AI 試聊">
                 <div class="panel-heading">
-                  <div>
-                    <h2>即時試聊</h2>
-                    <p>使用左側目前的設定測試回覆。</p>
-                  </div>
+                  <p class="debug-context">使用目前設定 · 試聊保留於此分頁</p>
                   <button
                     id="clearDebug"
                     class="icon-button"
@@ -364,9 +365,7 @@
                     ↻
                   </button>
                 </div>
-                <div class="debug-context">
-                  <span class="status-dot"></span>試聊獨立保存於目前頁面
-                </div>
+
                 <div
                   id="debugMessages"
                   class="debug-messages"
@@ -375,7 +374,7 @@
                 >
                   <div class="debug-welcome" id="debugWelcome">
                     <img src="/img/ai-mark.svg" alt="" />
-                    <p>試著問一個客戶會問的問題。</p>
+                    <p>選擇問題或輸入訊息。</p>
                     <div class="debug-suggestions">
                       <button data-question="你哋有咩手袋推介？">
                         手袋推介</button
@@ -402,7 +401,7 @@
                   </button>
                 </form>
               </section>
-            </div>
+            </dialog>
           </section>
         </main>
       </div>

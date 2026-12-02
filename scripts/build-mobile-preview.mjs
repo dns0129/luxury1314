@@ -1,4 +1,4 @@
-import { cp, mkdir, readFile, readdir, writeFile } from "node:fs/promises";
+import { cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -13,10 +13,12 @@ const output = path.join(site, "mobile-preview");
 const base = prefix + "/mobile-preview";
 
 // Only the reviewed, read-only preview belongs in this part of the Pages artifact.
+await rm(output, { recursive: true, force: true });
 async function copyPreview(folder = "") {
   await mkdir(path.join(output, folder), { recursive: true });
   for (const entry of await readdir(path.join(templates, folder), { withFileTypes: true })) {
     const name = path.join(folder, entry.name);
+    if (name === "admin/requests" || name === "admin/products/handoffs.js") continue;
     if (entry.isDirectory()) {
       await copyPreview(name);
       continue;
@@ -24,7 +26,15 @@ async function copyPreview(folder = "") {
     if (!entry.isFile() || !/\.(html|css|js|svg|json)$/.test(name)) {
       throw new Error("Unexpected preview file: " + name);
     }
-    const content = await readFile(path.join(templates, name), "utf8");
+    const admin = name.startsWith("admin/");
+    let content = await readFile(path.join(admin ? site : templates, name), "utf8");
+    if (admin && (name.endsWith(".html") || name === "admin/workspace-shell.js" || name.endsWith(".json"))) {
+      const absolute = /(["'])(\/[^"']*)/g;
+      content = content.replace(absolute, (match, quote, url) => {
+        const local = prefix && url.startsWith(prefix + "/") ? url.slice(prefix.length) : url;
+        return /^\/(?:$|admin\/|img\/)/.test(local) ? quote + base + local : match;
+      });
+    }
     if (name.endsWith(".html") && !/<html\b[^>]*\bdata-pages-preview\b/.test(content)) {
       throw new Error("Missing read-only preview marker: " + name);
     }
@@ -32,6 +42,9 @@ async function copyPreview(folder = "") {
   }
 }
 await copyPreview();
+for (const asset of ["metrics-charts.js", "metrics-charts.css", "home-views.css", "message-summary.css"]) {
+  await cp(path.join(site, "admin", asset), path.join(output, "admin", asset));
+}
 await cp(path.join(site, "img"), path.join(output, "img"), { recursive: true });
 await cp(path.join(site, "live.json"), path.join(output, "live.json"));
 

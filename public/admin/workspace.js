@@ -2,16 +2,24 @@ const preview = document.documentElement.hasAttribute("data-pages-preview");
 const area = document.querySelector("[data-workspace]").dataset.workspace;
 const $ = (selector) => document.querySelector(selector);
 
-if (!preview) {
+const allowed = window.mobileShellReady ? await window.mobileShellReady : true;
+if (!preview && allowed) {
   if (area === "home") await import("./admin.js");
   if (area === "patrol") await import("./patrol/patrol.js");
-} else {
+} else if (preview) {
   for (const control of document.querySelectorAll("main input, main textarea, main select, main button, dialog input, dialog textarea, dialog select, dialog button")) {
     control.disabled = true;
   }
   if (area === "home") {
-    $("#todayLabel").textContent = "";
     $("#updatedLabel").textContent = "未連接門市對話";
+    const recent = $("#recentItems .list-empty");
+    if (recent) recent.textContent = "客戶對話只供店舖查閱。";
+    if (document.documentElement.classList.contains("staff-phone")) {
+      const message = document.createElement("p");
+      message.className = "list-empty";
+      message.textContent = "客戶對話只供店舖在正式工作台查閱。";
+      $("#conversationItems").append(message);
+    }
     $("#listCount").parentElement.hidden = true;
     $("#emptyDetail h2").textContent = "客戶對話只供店舖查閱";
     $("#emptyDetail h2 + p").textContent = "登入正式工作台後，可查閱留言及跟進記錄。";
@@ -25,7 +33,6 @@ if (!preview) {
       const studio = location.hash === "#studio";
       $("#conversationsView").hidden = studio;
       $("#studioView").hidden = !studio;
-      $("#breadcrumb").textContent = studio ? "AI 調試室" : "客戶對話";
       for (const button of buttons) {
         const current = button.dataset.view === (studio ? "studio" : "conversations");
         button.classList.toggle("active", current);
@@ -39,7 +46,6 @@ if (!preview) {
     addEventListener("hashchange", showView);
     showView();
   } else if (area === "patrol") {
-    $("#mode").textContent = "未連接私訊渠道";
-    $("#notice").textContent = "WhatsApp 與同行私訊只供店舖在正式工作台查閱及匯入。";
+    $("#notice").textContent = "公開唯讀預覽。WhatsApp 與同行私訊只供店舖在正式工作台查閱及匯入。";
   }
 }

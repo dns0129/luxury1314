@@ -1,4 +1,10 @@
+@import url("../typography.css");
+@import url("./chat-drawer.css");
+@import url("./metrics-charts.css");
+@import url("./message-summary.css");
+
 :root {
+  --workspace-top-space: clamp(20px, 2.2vw, 32px);
   --paper: #fbf6f4;
   --paper-2: #f6ebe8;
   --blush: #f1dcdc;
@@ -9,9 +15,6 @@
   --gold: #b98a6e;
   --line: rgba(59, 29, 40, 0.13);
   --white: #fffdfc;
-  --sans: "Jost", "Noto Sans TC", "PingFang TC", system-ui, sans-serif;
-  --latin: "Cormorant Garamond", "Noto Serif TC", serif;
-  --serif: "Noto Serif TC", "Songti TC", serif;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 * {
@@ -21,10 +24,7 @@ body {
   margin: 0;
   color: var(--plum);
   background: var(--paper);
-  font-family: var(--sans);
   font-size: 14px;
-  line-height: 1.65;
-  -webkit-font-smoothing: antialiased;
 }
 button,
 input,
@@ -66,12 +66,13 @@ p {
 h1,
 h2,
 h3 {
-  font-weight: 500;
+  font-weight: var(--type-heading-weight);
 }
 h1 {
-  font-family: var(--serif);
-  font-size: 24px;
-  letter-spacing: 0.08em;
+  font-family: var(--font-heading);
+  font-size: clamp(24px, 2.2vw, 32px);
+  line-height: 1.3;
+  letter-spacing: var(--type-heading-spacing);
 }
 h2 {
   font-size: 17px;
@@ -211,7 +212,7 @@ summary:focus-visible {
   animation: light-arrival 2s var(--ease) both;
 }
 .wordmark {
-  font-family: var(--latin);
+  font-family: var(--font-brand);
   font-size: 30px;
   letter-spacing: 0.06em;
 }
@@ -221,8 +222,9 @@ summary:focus-visible {
 }
 .login-emblem {
   position: absolute;
-  right: -10%;
-  top: 10%;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
   width: 70%;
   aspect-ratio: 1;
   border: 1px solid #e9c7ae20;
@@ -242,28 +244,36 @@ summary:focus-visible {
 .login-emblem:after {
   inset: -9%;
 }
-.login-emblem img {
+.login-emblem .login-mark {
   width: 48%;
-  opacity: 0.24;
 }
-.login-title {
-  font: 400 clamp(64px, 6.5vw, 106px)/0.95 var(--latin);
-  letter-spacing: -0.04em;
-  margin: 130px 0 30px;
+.login-emblem img {
+  opacity: 0.58;
 }
-.login-title i {
-  color: #e9c7ae;
+.login-mark {
+  position: relative;
+  display: block;
 }
-.login-caption {
-  font-family: var(--serif);
-  letter-spacing: 0.1em;
-  color: #ead1d6;
-  font-size: 14px;
+.login-mark img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
 }
-.login-foot {
-  color: #ddbdc6;
-  font-size: 12px;
-  margin-top: 100px;
+@media (prefers-reduced-motion: no-preference) {
+  .login-mark::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    mask: url("../img/ai-mark.svg") center / contain no-repeat;
+    background: linear-gradient(110deg, transparent 39%, #e9c4ad99 47%, #fff4dd 50%, #e9c4ad99 53%, transparent 61%)
+      100% 50% / 300% 100% no-repeat;
+    animation: login-mark-reflection 2.4s ease-in-out 0.45s both;
+  }
+}
+@keyframes login-mark-reflection {
+  from { background-position-x: 100%; }
+  to { background-position-x: 0%; }
 }
 .login-main {
   display: grid;
@@ -276,15 +286,7 @@ summary:focus-visible {
 }
 .login-form h1 {
   font-size: 30px;
-  margin: 14px 0 8px;
-}
-.small-brand {
-  font-family: var(--latin);
-  color: var(--rose-deep);
-  font-size: 25px;
-}
-.login-form > .muted {
-  margin-bottom: 36px;
+  margin: 14px 0 28px;
 }
 .login-form label:not(:first-of-type) {
   margin-top: 20px;
@@ -332,20 +334,15 @@ summary:focus-visible {
   height: 30px;
 }
 .side-brand span {
-  font: 26px var(--latin);
+  font: 26px var(--font-brand);
 }
 .side-brand i {
   color: #e9c7ae;
   font-weight: 400;
 }
-.side-subtitle {
-  font-size: 10px;
-  color: #d5b5bf;
-  margin: 10px 0 40px 40px;
-  letter-spacing: 0.18em;
-}
 .side-nav {
   display: grid;
+  margin-top: 32px;
   gap: 8px;
 }
 .nav-item {
@@ -377,7 +374,7 @@ summary:focus-visible {
 }
 .nav-count {
   margin-left: auto;
-  font: 11px var(--sans);
+  font: var(--type-caption) var(--font-ui);
   background: #e7c0c8;
   color: var(--plum);
   padding: 1px 6px;
@@ -400,7 +397,7 @@ summary:focus-visible {
 }
 .side-service div > span {
   display: block;
-  font-size: 10px;
+  font-size: var(--type-caption);
   color: #d5b5bf;
   word-break: break-all;
   margin-top: 3px;
@@ -423,7 +420,7 @@ summary:focus-visible {
   background: #d0a38c;
 }
 .side-link {
-  font-size: 11px;
+  font-size: var(--type-caption);
   color: #d5b5bf;
   padding: 8px 10px 22px;
   display: flex;
@@ -444,17 +441,17 @@ summary:focus-visible {
   border-radius: 50%;
   display: grid;
   place-items: center;
-  font: 20px var(--latin);
+  font: 20px var(--font-brand);
 }
 .owner strong {
   display: block;
-  font-size: 11px;
+  font-size: var(--type-caption);
   font-weight: 400;
 }
 .owner small {
   display: block;
   color: #cdb2bc;
-  font-size: 10px;
+  font-size: var(--type-caption);
 }
 .owner button {
   color: #cdb2bc;
@@ -467,37 +464,8 @@ summary:focus-visible {
   grid-column: 2;
   min-width: 0;
 }
-.topbar {
-  height: 72px;
-  border-bottom: 1px solid var(--line);
-  padding: 0 38px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  color: var(--muted);
-  font-size: 11px;
-  gap: 16px;
-}
-.topbar > span {
-  font-family: var(--latin);
-  font-size: 17px;
-}
-.topbar #breadcrumb {
-  font-family: var(--sans);
-  font-size: 11px;
-  margin-left: 8px;
-}
-.topbar > div {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-}
-.owner-indicator {
-  padding-left: 22px;
-  border-left: 1px solid var(--line);
-}
 main > .view {
-  padding: 30px 38px 34px;
+  padding: var(--workspace-top-space) 38px 34px;
   animation: arrive 0.55s var(--ease) both;
 }
 .page-heading {
@@ -507,18 +475,17 @@ main > .view {
   gap: 20px;
   margin-bottom: 28px;
 }
-.display-title {
-  font: italic 26px var(--latin);
-  color: var(--rose-deep);
-  margin-bottom: 5px;
-}
 .heading-actions {
   display: flex;
   align-items: center;
   gap: 16px;
 }
+.preview-status {
+  color: var(--muted);
+  font-size: var(--type-caption);
+}
 .heading-actions > .muted {
-  font-size: 10px;
+  font-size: var(--type-caption);
 }
 .metrics {
   display: grid;
@@ -544,16 +511,16 @@ main > .view {
   border: 0;
 }
 .metric > span {
-  font-size: 11px;
+  font-size: var(--type-caption);
   color: var(--muted);
 }
 .metric strong {
   grid-row: span 2;
-  font: 46px/0.95 var(--latin);
-  font-variant-numeric: lining-nums;
+  font: clamp(28px, 3vw, 40px)/1.1 var(--font-brand);
+  font-variant-numeric: tabular-nums;
 }
 .metric small {
-  font-size: 10px;
+  font-size: var(--type-caption);
   color: var(--muted);
 }
 .inbox {
@@ -604,7 +571,7 @@ main > .view {
   padding-bottom: 13px;
 }
 .filters button {
-  font-size: 11px;
+  font-size: var(--type-caption);
   color: var(--muted);
   padding: 8px 13px;
   min-height: 36px;
@@ -648,7 +615,7 @@ main > .view {
   border-radius: 50%;
   background: #f1dcdc90;
   color: var(--rose-deep);
-  font: 17px var(--latin);
+  font: 17px var(--font-brand);
   flex-shrink: 0;
 }
 .row-body {
@@ -660,12 +627,12 @@ main > .view {
   gap: 6px;
 }
 .row-top strong {
-  font-size: 11px;
+  font-size: var(--type-caption);
   font-weight: 500;
 }
 .row-top time {
   margin-left: auto;
-  font-size: 10px;
+  font-size: var(--type-caption);
   color: var(--muted);
 }
 .unread-dot {
@@ -684,7 +651,7 @@ main > .view {
   text-overflow: ellipsis;
 }
 .row-preview {
-  font-size: 11px;
+  font-size: var(--type-caption);
   color: var(--muted);
   white-space: nowrap;
   overflow: hidden;
@@ -692,7 +659,7 @@ main > .view {
 }
 .row-tag {
   display: inline-block;
-  font-size: 9px;
+  font-size: var(--type-caption);
   border: 1px solid #b98a6e55;
   color: #895c40;
   border-radius: 3px;
@@ -705,7 +672,7 @@ main > .view {
   border-top: 1px solid var(--line);
   padding: 12px 18px;
   color: var(--muted);
-  font-size: 9px;
+  font-size: var(--type-caption);
 }
 .load-more {
   padding: 12px;
@@ -720,7 +687,7 @@ main > .view {
 }
 .list-empty p {
   margin-top: 10px;
-  font-size: 11px;
+  font-size: var(--type-caption);
 }
 .conversation-detail {
   min-width: 0;
@@ -754,23 +721,18 @@ main > .view {
   height: 66px;
   opacity: 0.8;
 }
-.empty-serif {
-  font: italic 33px var(--latin);
-  color: var(--rose-deep);
-  margin-bottom: 16px;
-}
 .empty-detail h2 {
-  font-family: var(--serif);
+  font-family: var(--font-heading);
   font-size: 18px;
 }
-.empty-detail > p:not(.empty-serif) {
+.empty-detail > p {
   color: var(--muted);
   font-size: 12px;
   max-width: 270px;
   margin: 12px 0 22px;
 }
 .text-link {
-  font-size: 11px;
+  font-size: var(--type-caption);
   padding-bottom: 3px;
   border-bottom: 1px solid var(--line);
 }
@@ -800,10 +762,10 @@ main > .view {
   font-size: 14px;
 }
 .detail-person .muted {
-  font-size: 10px;
+  font-size: var(--type-caption);
 }
 .detail-header .button {
-  font-size: 10px;
+  font-size: var(--type-caption);
   min-height: 36px;
   padding: 7px 12px;
 }
@@ -820,7 +782,7 @@ main > .view {
 }
 .detail-tabs button {
   padding: 0 0 14px;
-  font-size: 11px;
+  font-size: var(--type-caption);
   color: var(--muted);
   position: relative;
 }
@@ -839,7 +801,7 @@ main > .view {
 .conversation-state {
   margin-left: auto;
   color: var(--muted);
-  font-size: 9px;
+  font-size: var(--type-caption);
   white-space: nowrap;
 }
 .message-panel {
@@ -857,7 +819,7 @@ main > .view {
 .date-divider {
   text-align: center;
   color: var(--muted);
-  font-size: 10px;
+  font-size: var(--type-caption);
   padding: 0 0 5px;
 }
 .chat-message {
@@ -873,7 +835,7 @@ main > .view {
   gap: 10px;
   align-items: baseline;
   margin-bottom: 7px;
-  font-size: 10px;
+  font-size: var(--type-caption);
   color: var(--muted);
 }
 .chat-message.user .message-author {
@@ -900,7 +862,7 @@ main > .view {
 }
 .message-meta {
   color: var(--muted);
-  font-size: 9px;
+  font-size: var(--type-caption);
   margin-top: 7px;
 }
 .chat-error {
@@ -917,7 +879,7 @@ main > .view {
   gap: 8px;
   border-top: 1px solid var(--line);
   padding: 13px 24px;
-  font-size: 9px;
+  font-size: var(--type-caption);
   color: var(--muted);
 }
 .detail-footer > span:last-child {
@@ -978,12 +940,12 @@ main > .view {
   gap: 12px;
 }
 .panel-heading h2 {
-  font-family: var(--serif);
+  font-family: var(--font-heading);
   font-size: 16px;
 }
 .panel-heading p {
   color: var(--muted);
-  font-size: 11px;
+  font-size: var(--type-caption);
   margin-top: 5px;
 }
 .settings-body {
@@ -1006,7 +968,7 @@ main > .view {
   margin: 0;
 }
 .toggle-row p {
-  font-size: 10px;
+  font-size: var(--type-caption);
   color: var(--muted);
   margin-top: 4px;
 }
@@ -1073,7 +1035,7 @@ main > .view {
   padding-top: 20px;
 }
 .connection-fields label {
-  font-size: 11px;
+  font-size: var(--type-caption);
   margin-top: 16px;
 }
 .connection-fields input,
@@ -1098,7 +1060,7 @@ main > .view {
   background: var(--paper-2);
   color: var(--muted);
   padding: 9px 24px;
-  font-size: 10px;
+  font-size: var(--type-caption);
   display: flex;
   gap: 10px;
   align-items: center;
@@ -1141,7 +1103,7 @@ main > .view {
   border: 1px solid var(--line);
   border-radius: 20px;
   padding: 8px 12px;
-  font-size: 10px;
+  font-size: var(--type-caption);
   min-height: 36px;
 }
 .debug-suggestions button:hover {
@@ -1165,13 +1127,13 @@ main > .view {
 .debug-form .button {
   padding: 10px 12px;
   min-height: 42px;
-  font-size: 11px;
+  font-size: var(--type-caption);
 }
 .debug-result {
   background: var(--paper);
   padding: 10px 24px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: var(--type-caption);
 }
 .toast {
   position: fixed;
@@ -1212,9 +1174,6 @@ main > .view {
   main > .view {
     padding-inline: 55px;
   }
-  .topbar {
-    padding-inline: 55px;
-  }
   .inbox {
     grid-template-columns: 350px minmax(0, 1fr);
   }
@@ -1234,14 +1193,9 @@ main > .view {
     width: 25px;
     height: 25px;
   }
-  .side-subtitle {
-    margin-left: 0;
-  }
-  .topbar {
-    padding-inline: 25px;
-  }
   main > .view {
-    padding: 25px;
+    padding-inline: 25px;
+    padding-bottom: 25px;
   }
   .inbox {
     grid-template-columns: 270px minmax(0, 1fr);
@@ -1253,7 +1207,7 @@ main > .view {
     font-size: 38px;
   }
   .metric small {
-    font-size: 9px;
+    font-size: var(--type-caption);
   }
   .heading-actions > .muted {
     display: none;
@@ -1305,7 +1259,6 @@ main > .view {
     height: 36px;
   }
   .side-brand span,
-  .side-subtitle,
   .side-service,
   .side-link,
   .owner > div,
@@ -1328,7 +1281,7 @@ main > .view {
     position: absolute;
     top: 2px;
     right: 0;
-    font-size: 9px;
+    font-size: var(--type-caption);
   }
   .owner {
     justify-content: center;
@@ -1380,7 +1333,7 @@ main > .view {
     gap: 4px;
   }
   .nav-item {
-    font-size: 11px;
+    font-size: var(--type-caption);
     min-height: 38px;
     padding: 8px 10px;
     gap: 0;
@@ -1391,7 +1344,7 @@ main > .view {
   .nav-count {
     position: static;
     margin-left: 5px;
-    font-size: 9px;
+    font-size: var(--type-caption);
   }
   .side-bottom {
     margin: 0;
@@ -1406,40 +1359,24 @@ main > .view {
   .main-shell {
     width: 100%;
   }
-  .topbar {
-    height: 48px;
-    padding: 0 18px;
-  }
-  .topbar > div {
-    gap: 10px;
-  }
-  .owner-indicator {
-    display: none;
-  }
-  .topbar > span {
-    font-size: 15px;
-  }
-  .topbar time {
-    font-size: 10px;
-  }
   main > .view {
-    padding: 22px 16px;
+    padding-inline: 16px;
+    padding-bottom: 22px;
   }
   .page-heading {
     align-items: center;
     margin-bottom: 22px;
     gap: 10px;
-  }
-  .display-title {
-    font-size: 24px;
+    flex-wrap: wrap;
   }
   h1 {
     font-size: 22px;
   }
+  .heading-actions { flex-wrap: wrap; }
   .page-heading .button {
     padding: 8px 12px;
-    min-height: 38px;
-    font-size: 10px;
+    min-height: 44px;
+    font-size: 13px;
     gap: 6px;
   }
   .page-heading .button > span {
@@ -1465,10 +1402,10 @@ main > .view {
     font-size: 41px;
   }
   .metric > span {
-    font-size: 11px;
+    font-size: var(--type-caption);
   }
   .metric small {
-    font-size: 9px;
+    font-size: var(--type-caption);
   }
   .inbox {
     display: block;
@@ -1507,11 +1444,11 @@ main > .view {
     font-size: 12px;
   }
   .detail-person .muted {
-    font-size: 9px;
+    font-size: var(--type-caption);
   }
   .detail-header .button {
     margin-left: auto;
-    font-size: 9px;
+    font-size: var(--type-caption);
     padding: 7px 9px;
   }
   .detail-tabs {
@@ -1519,11 +1456,11 @@ main > .view {
     gap: 18px;
   }
   .detail-tabs button {
-    font-size: 11px;
+    font-size: var(--type-caption);
   }
   .detail-footer {
     padding: 12px 18px;
-    font-size: 8px;
+    font-size: var(--type-caption);
   }
   .chat-messages {
     padding: 20px 16px;
@@ -1576,9 +1513,6 @@ main > .view {
     height: 64px;
     margin-bottom: 26px;
   }
-  .login-form > .small-brand {
-    font-size: 30px;
-  }
   .login-form h1 {
     font-size: 27px;
   }
@@ -1593,10 +1527,11 @@ main > .view {
   }
 }
 
-/* All four workspaces share the same mobile navigation. */
+/* Keep every workspace reachable on small screens. */
 @media (max-width: 650px) {
   .sidebar { gap: 6px; padding-inline: 10px; }
-  .sidebar .side-nav { gap: 0; }
-  .sidebar .nav-item { white-space: nowrap; padding-inline: 6px; }
+  .sidebar .side-brand { margin-inline-end: 6px; }
+  .sidebar .side-nav { gap: 0; min-width: 0; overflow-x: auto; scrollbar-width: thin; }
+  .sidebar .nav-item { flex-shrink: 0; white-space: nowrap; padding-inline: 6px; }
   .sidebar .side-brand span { display: none; }
 }

@@ -5,13 +5,16 @@
   "type": "module",
   "description": "1314 Luxury 官方網站 + AI 客服",
   "scripts": {
+    "preview": "node scripts/preview.mjs",
     "start": "node --env-file-if-exists=.env server.mjs",
     "dev": "node --watch --env-file-if-exists=.env server.mjs"
   },
   "engines": {
-    "node": ">=20.6"
+    "node": ">=24.0.0"
   },
   "dependencies": {
+    "@earendil-works/pi-agent-core": "1.1.0",
+    "@earendil-works/pi-ai": "1.1.0",
     "openai": "^7.53.0"
   }
 }

@@ -1,3 +1,6 @@
+import {renderPatrolTrend} from "../metrics-charts.js";
+import {openPatrolMessageChat} from "../message-summary.js";
+import { setupQuoteDesk } from "./quotes.js";
 import { parseWhatsApp, toRecords } from "./whatsapp-export.js";
 
 const $ = (s) => document.querySelector(s);
@@ -22,11 +25,12 @@ const fmt = new Intl.DateTimeFormat("zh-HK", {
   timeZone: "Asia/Hong_Kong",
 });
 const pageSize = 30;
+let fromDate = "", toDate = "";
 let kind = "all",
   offset = 0,
-  selectedId = null,
   items = [],
   request = 0;
+const chatReplies = new Map();
 let demoMode = false,
   inputMode = "file";
 let debounce,
@@ -52,13 +56,38 @@ async function api(url, body) {
       : { cache: "no-store" },
   );
   if (res.status === 401) {
-    location.replace("/admin/");
+    if (window.staffSignIn) window.staffSignIn();
+    else location.replace("/admin/");
     throw Error("請先登入老闆後台。");
   }
   const data = await res.json();
   if (!res.ok) throw Error(data.error || "暫時無法讀取，請再試一次。");
   return data;
 }
+const session = await window.workspaceSession;
+const owner = session?.role === "owner" || (!session?.role && session?.username === "owner");
+const loadQuotes = setupQuoteDesk(api, {session, owner});
+async function showDesk() {
+  if (!session) return;
+  const manual = location.hash === "#new";
+  const quotes = !owner || location.hash === "#quotes" || manual;
+  $("#quoteDesk").hidden = !quotes;
+  $("#messageDesk").hidden = quotes;
+  $("#patrolViews").hidden = !owner;
+  $("#newPatrolCase").hidden = false;
+  for (const link of $("#patrolViews").querySelectorAll("a")) {
+    if (link.hash === (quotes ? "#quotes" : "#messages")) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  }
+  if (manual) {
+    const url = new URL(location.href);
+    url.hash = "quotes";
+    history.replaceState(history.state, "", url);
+  }
+  if (quotes) await loadQuotes(manual);
+  else await loadPage();
+}
+window.addEventListener("hashchange", showDesk);
 function buttonAction(text, endpoint, record, message) {
   const b = node("button", text, "button secondary");
   b.type = "button";
@@ -79,126 +108,56 @@ function buttonAction(text, endpoint, record, message) {
   };
   return b;
 }
-function renderReader(item) {
-  const view = $("#reader");
-  if (!item) {
-    $("#inbox").classList.remove("has-selection");
-    view.replaceChildren(node("p", "選擇私訊，查看原文及來源。", "list-empty"));
-    return;
-  }
-  const content = node("div", null, "detail-content"),
-    head = node("header", null, "detail-header record-header");
-  const person = node("div", null, "detail-person"),
-    who = node("div");
-  const back = node("button", "←", "icon-button mobile-back");
-  back.setAttribute("aria-label", "返回訊息列表");
-  back.onclick = () => $("#inbox").classList.remove("has-selection");
-  who.append(
-    node("h2", item.contact),
-    node("p", label[item.channel] + " · " + direction[item.kind], "muted"),
-  );
-  person.append(
-    back,
-    node("span", item.contact.slice(-2), "visitor-avatar"),
-    who,
-  );
-  const actions = node("div", null, "record-actions");
-  if (item.kind !== "found")
-    actions.append(
-      buttonAction("儲存為線索", "/save-finding", item, (r) =>
-        r.added ? "已儲存，可在「已收藏」查看。" : "這則私訊已存為線索。",
-      ),
-    );
-  if (item.channel === "whatsapp" && !item.isPeer)
-    actions.append(
-      buttonAction(
-        "標記為同行私訊",
-        "/mark-peer",
-        item,
-        () => "已標記這則同行私訊。",
-      ),
-    );
-  head.append(person, actions);
-  const scroll = node("div", null, "record-scroll");
-  const chat = node("div", null, "chat-messages"),
-    message = node(
-      "article",
-      null,
-      "chat-message" + (item.kind === "outgoing" ? " user" : ""),
-    );
-  const author = node("div", null, "message-author");
-  author.append(
-    node(
-      "strong",
-      item.author || (item.kind === "outgoing" ? "店舖" : item.contact),
-    ),
-    node("time", fmt.format(new Date(item.occurredAt))),
-  );
-  message.append(author, node("p", item.content, "message-bubble"));
-  chat.append(message);
-  const meta = node("section", null, "record-meta"),
-    facts = node("dl", null, "visitor-info");
+function recordRow(item) {
+  const row = node("article", null, "patrol-entry");
+  const identity = node("div", null, "patrol-contact");
+  identity.append(node("strong", item.contact), node("span", label[item.channel]));
+  const details = node("details", null, "patrol-record");
+  const summary = node("summary", "記錄資料");
+  const meta = node("dl");
   for (const [key, value] of [
-    ["訊息摘要", item.title],
-    ["聯絡人", item.contact],
+    ["發言人", item.author], ["記錄來源", item.source], ["來源編號", item.externalId],
     ["同行標記", item.isPeer ? "已標記" : "未標記"],
-    ["記錄來源", item.source],
-    ["來源編號", item.externalId],
-  ])
-    if (value) facts.append(node("dt", key), node("dd", value));
-  meta.append(node("h3", "訊息資料"), facts);
-  scroll.append(chat, meta);
-  content.append(head, scroll);
-  view.replaceChildren(content);
+  ]) {
+    if (value) meta.append(node("dt", key), node("dd", value));
+  }
+  details.append(summary, meta);
+  const descriptor = node("div", null, "patrol-description");
+  const title = item.title?.trim();
+  // Exported messages use their first characters as the title. Keep those in the source view.
+  if (title && !item.content.trimStart().replace(/\s+/g, " ").startsWith(title.replace(/\s+/g, " "))) descriptor.append(node("strong", title));
+  const time = node("time", fmt.format(new Date(item.occurredAt)));
+  time.dateTime = item.occurredAt;
+  descriptor.append(time, details);
+  const state = node("div", null, "patrol-flags");
+  state.append(node("span", direction[item.kind], "patrol-direction"));
+  if (item.isPeer) state.append(node("span", "同行", "row-tag"));
+  if (item.saved && item.kind !== "found") state.append(node("span", "已收藏", "row-tag"));
+  const actions = node("div", null, "record-actions");
+  const preview = node("button", "訊息摘要", "chat-original");
+  preview.type = "button";
+  preview.onclick = () => openPatrolMessageChat({
+    title:item.contact, channel:label[item.channel], replies:chatReplies,
+    load:() => api("/chats?messageId=" + encodeURIComponent(item.originId || item.id)),
+  },preview);
+  actions.append(preview);
+  if (!item.saved && item.kind !== "found") {
+    actions.append(buttonAction("儲存為線索", "/save-finding", item, result =>
+      result.added ? "已儲存，可在「已收藏」查看。" : "這則私訊已存為線索。"));
+  }
+  if (item.channel === "whatsapp" && !item.isPeer) {
+    actions.append(buttonAction("標記為同行私訊", "/mark-peer", item, () => "已標記這則同行私訊。"));
+  }
+  row.append(identity, descriptor, state, actions);
+  return row;
 }
 function renderRows() {
-  const box = $("#results");
-  if (!items.length) {
-    box.replaceChildren(node("p", "找不到符合條件的私訊。", "list-empty"));
-    renderReader(null);
-    return;
-  }
-  if (!items.some((x) => x.id === selectedId)) selectedId = items[0].id;
-  const rows = items.map((x) => {
-    const row = node(
-      "button",
-      null,
-      "entry conversation-row" + (x.id === selectedId ? " selected" : ""),
-    );
-    row.type = "button";
-    row.setAttribute("aria-pressed", String(x.id === selectedId));
-    const body = node("div", null, "row-body"),
-      top = node("div", null, "row-top");
-    const when = node("time", fmt.format(new Date(x.occurredAt)));
-    when.dateTime = x.occurredAt;
-    top.append(node("strong", x.contact), when);
-    body.append(
-      top,
-      node("p", x.title, "row-title"),
-      node("p", label[x.channel] + " · " + direction[x.kind], "row-preview"),
-    );
-    if (x.isPeer) body.append(node("span", "同行", "row-tag"));
-    row.append(node("span", x.contact.slice(-2), "visitor-avatar"), body);
-    row.onclick = () => {
-      selectedId = x.id;
-      const previous = box.querySelector(".selected");
-      previous?.classList.remove("selected");
-      previous?.setAttribute("aria-pressed", "false");
-      row.classList.add("selected");
-      row.setAttribute("aria-pressed", "true");
-      renderReader(x);
-      $("#inbox").classList.add("has-selection");
-    };
-    return row;
-  });
-  box.replaceChildren(...rows);
-  renderReader(items.find((x) => x.id === selectedId));
+  const content = items.length ? items.map(recordRow) : [node("p", "找不到符合條件的私訊。", "list-empty")];
+  $("#results").replaceChildren(...content);
 }
 async function loadPage(reset = false) {
-  if (reset) {
-    offset = 0;
-    selectedId = null;
-  }
+  if (!owner) return;
+  if (reset) offset = 0;
   const version = ++request;
   const query = new URLSearchParams({
     channel: $("#channel").value,
@@ -207,6 +166,8 @@ async function loadPage(reset = false) {
     offset: String(offset),
   });
   if ($("#peer").checked) query.set("peer", "1");
+  if (fromDate) query.set("from", fromDate);
+  if (toDate) query.set("to", toDate);
   try {
     const data = await api("?" + query);
     if (version !== request) return;
@@ -218,6 +179,9 @@ async function loadPage(reset = false) {
       return loadPage();
     }
     items = data.items;
+    renderPatrolTrend(data.trend);
+    $("#periodScope").textContent = fromDate && toDate ? fromDate + " 至 " + toDate
+      : fromDate ? fromDate + " 起" : toDate ? "截至 " + toDate : "不限日期";
     for (const b of document.querySelectorAll("[data-kind]")) {
       b.setAttribute("aria-pressed", String(b.dataset.kind === kind));
       b.classList.toggle("selected", b.dataset.kind === kind);
@@ -225,7 +189,6 @@ async function loadPage(reset = false) {
         data.counts[b.dataset.kind] ?? 0;
     }
     demoMode = data.demo;
-    $("#mode").textContent = data.demo ? "示例私訊資料" : "店舖私訊記錄";
     const wa = data.channels.find((c) => c.id === "whatsapp");
     $("#connection").textContent = data.demo
       ? "示例資料涵蓋 WhatsApp 及同行私訊。"
@@ -240,15 +203,34 @@ async function loadPage(reset = false) {
     $("#next").disabled = offset + items.length >= data.total;
     $("#import").disabled = false;
     renderRows();
+    history.replaceState({...history.state, patrolFilter: {
+      fromDate, toDate, kind, offset, channel: $("#channel").value,
+      search: $("#search").value, peer: $("#peer").checked,
+    }}, "");
   } catch (err) {
     if (version === request) {
       $("#notice").textContent = err.message;
     }
   }
 }
-$("#refresh").onclick = () => {
-  clearTimeout(debounce);
-  loadPage();
+$("#period").onsubmit = (event) => {
+  event.preventDefault();
+  const end = $("#toDate");
+  if ($("#fromDate").value && end.value && $("#fromDate").value > end.value) {
+    end.setCustomValidity("結束日期不能早於開始日期");
+    end.reportValidity();
+    return;
+  }
+  fromDate = $("#fromDate").value;
+  toDate = end.value;
+  loadPage(true);
+};
+$("#period").oninput = () => $("#toDate").setCustomValidity("");
+$("#period").onreset = () => {
+  $("#toDate").setCustomValidity("");
+  fromDate = "";
+  toDate = "";
+  loadPage(true);
 };
 $("#channel").onchange = $("#peer").onchange = () => loadPage(true);
 $("#search").oninput = () => {
@@ -271,8 +253,8 @@ $("#next").onclick = () => {
 };
 setInterval(() => {
   if (
-    !document.hidden &&
-    !$("#dialog").open &&
+    owner && !document.hidden && !new URLSearchParams(location.search).has("sourceChat") && $("#quoteDesk").hidden &&
+    !document.querySelector(".patrol-message-chat") && !$("#dialog").open &&
     !recordBusy &&
     offset === 0 &&
     document.activeElement !== $("#search") &&
@@ -495,4 +477,19 @@ $("#save").onclick = async () => {
     controls.forEach((el) => (el.disabled = false));
   }
 };
-loadPage();
+const restored = history.state?.patrolFilter;
+if (restored) {
+  fromDate = $("#fromDate").value = restored.fromDate || "";
+  toDate = $("#toDate").value = restored.toDate || "";
+  kind = Object.hasOwn(direction, restored.kind) ? restored.kind : "all";
+  offset = Number.isSafeInteger(restored.offset) && restored.offset >= 0 ? restored.offset : 0;
+  $("#channel").value = Object.hasOwn(label, restored.channel) ? restored.channel : "all";
+  $("#search").value = restored.search || "";
+  $("#peer").checked = Boolean(restored.peer);
+}
+if (session) {
+  if (owner) $("#messageDesk").setAttribute("data-authorized", "");
+  showDesk();
+} else {
+  $("#patrolAccess").textContent = "未能讀取登入狀態，請重新整理。";
+}

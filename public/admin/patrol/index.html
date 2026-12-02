@@ -8,14 +8,11 @@
     />
     <meta name="robots" content="noindex, nofollow" />
     <meta name="theme-color" content="#fbf6f4" />
+    <script src="../../device-entry.js"></script>
     <title>1314 Luxury · 訊息巡查員</title>
-    <link rel="icon" href="/img/ai-mark.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Jost:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@400;500&display=swap"
-      rel="stylesheet"
-    />
+    <link rel="icon" href="/img/ai-mark.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/admin/admin.css" />
     <link rel="stylesheet" href="/admin/records.css" />
     <link rel="stylesheet" href="./patrol.css" />
@@ -23,53 +20,47 @@
     <script type="module" src="/admin/workspace.js"></script>
   </head>
   <body>
+    <a class="patrol-skip" href="#patrolMain">跳到工作區</a>
     <div class="workspace">
       <aside class="sidebar" data-workspace="patrol"></aside>
       <div class="main-shell">
-        <header class="topbar">
-          <span>Maison / <span id="breadcrumb">訊息巡查員</span></span>
-          <div>
-            <time id="todayLabel"></time
-            ><span class="owner-indicator">店舖管理</span>
-          </div>
-        </header>
-        <main>
+        <main id="patrolMain" tabindex="-1">
           <section class="view">
-            <div class="page-heading">
-              <div>
-                <p class="display-title">The Correspondence</p>
-                <h1>訊息巡查員</h1>
-              </div>
-              <div class="heading-actions">
-                <span id="mode" class="muted"></span
-                ><button class="button secondary" id="refresh">
-                  <span aria-hidden="true">↻</span> 重新整理</button
-                ><button class="button primary" id="import" disabled>
-                  匯入私訊
-                </button>
-              </div>
-            </div>
+            <header class="page-heading"><h1>訊息巡查員</h1><div class="heading-actions"><a href="#new" class="button primary" id="newPatrolCase" hidden>手動登記</a></div></header>
+            <p id="patrolAccess" role="alert"></p>
+            <nav id="patrolViews" class="patrol-views" aria-label="巡查工作區" hidden>
+              <a href="#messages">私訊記錄</a>
+              <a href="#quotes">詢價案件</a>
+            </nav>
+            <section id="quoteDesk" aria-label="詢價案件" hidden>
+              <div id="flowRoot"></div>
+            </section>
+            <div id="messageDesk">
             <p id="notice" role="status" class="muted"></p>
+            <form id="period" class="patrol-period" aria-label="香港訊息日期">
+              <label>開始日期（香港）<input type="date" id="fromDate" /></label>
+              <label>結束日期（香港）<input type="date" id="toDate" /></label>
+              <button class="button secondary" type="submit">套用日期</button>
+              <button class="period-reset" type="reset">清除日期</button>
+              <button class="button primary" type="button" id="import" disabled>匯入私訊</button>
+            </form>
             <div class="metrics">
               <div class="metric">
                 <span>全部訊息</span><strong id="allMetric">—</strong
-                ><small>目前搜尋範圍</small>
+                ><small id="periodScope">不限日期</small>
               </div>
               <div class="metric">
-                <span>已發出</span><strong id="outgoingMetric">—</strong
-                ><small>店舖發出的私訊</small>
+                <span>已發出</span><strong id="outgoingMetric">—</strong>
               </div>
               <div class="metric">
-                <span>已收到</span><strong id="incomingMetric">—</strong
-                ><small>收到的私訊</small>
+                <span>已收到</span><strong id="incomingMetric">—</strong>
               </div>
               <div class="metric">
-                <span>已收藏</span><strong id="foundMetric">—</strong
-                ><small>已儲存的線索</small>
+                <span>已收藏</span><strong id="foundMetric">—</strong>
               </div>
             </div>
-            <div class="inbox" id="inbox">
-              <section class="conversation-list" aria-label="私訊列表">
+            <div id="patrolTrend"></div>
+            <section class="patrol-log" aria-label="私訊列表">
                 <div class="list-tools">
                   <label class="search"
                     ><span aria-hidden="true">⌕</span
@@ -107,22 +98,17 @@
                     </button>
                   </div>
                 </div>
-                <div id="results" class="list-items" aria-live="polite"></div>
+                <div id="results" class="patrol-entries" aria-live="polite"></div>
                 <div class="list-footer">
-                  <span id="range"></span
+                  <span id="range" role="status"></span
                   ><span
                     ><button id="prev" disabled>上一頁</button
                     ><button id="next" disabled>下一頁</button></span
                   >
                 </div>
-              </section>
-              <section
-                class="conversation-detail"
-                id="reader"
-                aria-label="訊息詳情"
-              ></section>
-            </div>
+            </section>
             <p class="field-help" id="connection"></p>
+            </div>
           </section>
         </main>
       </div>
@@ -139,8 +125,7 @@
       </div>
       <div id="filePanel">
         <p class="hint">
-          選擇 WhatsApp 匯出的文字檔，或選擇載有同行私訊的 JSON
-          檔。重複記錄會自動略過。
+          支援 WhatsApp 匯出的 TXT 或同行私訊 JSON 檔。重複記錄會自動略過。
         </p>
         <label class="stack"
           >選擇檔案<input
@@ -191,9 +176,6 @@
         </details>
       </div>
       <div id="notePanel" hidden>
-        <p class="hint">
-          從已取得的同行對話貼入原文，填寫對方及原訊息時間，之後即可搜尋或收藏。
-        </p>
         <div class="fields">
           <label
             >私訊渠道<select id="noteChannel">

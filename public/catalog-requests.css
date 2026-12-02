@@ -1,0 +1,8 @@
+/* 私人申請沿用門市表單的標題、內文字體與連結樣式。 */
+#catalogDialog { max-height: min(88dvh, 48rem); overflow-y: auto; }
+#requestList .request-entry { padding-block: 16px; border-top: 1px solid var(--line, #dacdd1); overflow-wrap: anywhere; }
+#catalogDialog :is(h2, h3) { font-family: var(--font-heading); }
+#requestList h3 { font-size: 1rem; }
+#requestList p { margin: .35em 0; }
+#requestList .request-note { white-space: pre-wrap; }
+#requestList .request-date { color: var(--plum-soft, #75535f); font-size: .875rem; }

@@ -8,7 +8,7 @@
   align-items: center;
   gap: 8px;
   margin: 0 0 12px;
-  font-size: 11px;
+  font-size: var(--type-caption);
   color: var(--muted);
 }
 .filter-select select,
@@ -73,10 +73,6 @@ dialog::backdrop {
 .form-heading button {
   font-size: 24px;
 }
-.form-eyebrow {
-  font: italic 20px var(--latin);
-  color: var(--rose-deep);
-}
 dialog .fields {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -96,7 +92,7 @@ dialog .span {
   grid-column: 1/-1;
 }
 dialog label small {
-  font-size: 10px;
+  font-size: var(--type-caption);
   color: var(--muted);
 }
 dialog #error,
@@ -108,7 +104,7 @@ dialog .button.primary {
   margin-top: 12px;
 }
 #mode {
-  font-size: 10px;
+  font-size: var(--type-caption);
 }
 @media (max-width: 650px) {
   .heading-actions {
