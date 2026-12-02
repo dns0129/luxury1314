@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: luxury1314
+    runtime: node
+    plan: starter
+    buildCommand: npm ci
+    startCommand: node scripts/render-start.mjs
+    healthCheckPath: /api/catalog
+    disk:
+      name: luxury1314-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: DATA_DIR
+        value: /var/data/luxury1314
+      - key: ADMIN_PASSWORD
+        generateValue: true
+      - key: INVENTORY_DEMO
+        value: "1"
+      - key: PATROL_DEMO
+        value: "1"

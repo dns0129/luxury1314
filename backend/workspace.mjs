@@ -318,8 +318,12 @@ function cookies(req) {
     (req.headers.cookie || "").split(";").map((part) => part.trim().split("=")),
   );
 }
+function requestOrigin(req) {
+  if (process.env.RENDER_EXTERNAL_URL) return new URL(process.env.RENDER_EXTERNAL_URL).origin;
+  return `${req.socket.encrypted ? "https" : "http"}://${req.headers.host}`;
+}
 function setCookie(req, res, name, value, maxAge) {
-  const secure = req.socket.encrypted ? "; Secure" : "";
+  const secure = requestOrigin(req).startsWith("https://") ? "; Secure" : "";
   res.setHeader(
     "Set-Cookie",
     `${name}=${value}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${maxAge}${secure}`,
@@ -338,7 +342,7 @@ function authenticatedUser(req) {
 function sameSiteJson(req) {
   const origin = req.headers.origin;
   return req.headers["content-type"]?.split(";")[0].trim() === "application/json" &&
-    (!origin || origin === `${req.socket.encrypted ? "https" : "http"}://${req.headers.host}`);
+    (!origin || origin === requestOrigin(req));
 }
 function visitorIdentity(req, res) {
   let visitor = cookies(req).luxury_visitor;
