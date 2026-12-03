@@ -364,15 +364,6 @@ body:not(.is-loading) .scroll-cue { animation: fadeIn 1.2s 1.6s both; }
    01 Maison
    ========================================================= */
 .maison { padding: clamp(110px, 16vw, 200px) 0 clamp(90px, 12vw, 150px); }
-.manifesto {
-  font-family: var(--font-heading);
-  margin: 0; max-width: 15em;
-  font-weight: 500;
-  font-size: clamp(2rem, 5.6vw, 4.6rem); line-height: 1.38; letter-spacing: 0.04em;
-}
-.manifesto .ch { color: rgba(59, 29, 40, 0.14); transition: color 0.4s; }
-.manifesto .ch.is-lit { color: var(--plum); }
-.manifesto .ch.is-accent.is-lit { color: var(--rose-deep); }
 .maison__foot {
   display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 40px;
   margin-top: clamp(48px, 7vw, 90px); padding-top: 34px; border-top: 1px solid var(--line);
@@ -786,5 +777,4 @@ body.at-stage .fab { opacity: 0; pointer-events: none; transform: translateY(20p
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
   html { scroll-behavior: auto; }
   [data-reveal] { opacity: 1; transform: none; }
-  .manifesto .ch { color: var(--plum); }
 }

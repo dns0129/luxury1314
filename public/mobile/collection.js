@@ -2,30 +2,7 @@ import { openRequest } from "../catalog-requests.js";
 import {
   button, canBook, contactLink, element, image, mountCatalog, pages, photoSources, productName,
 } from "../catalog-data.js";
-
-function makeCard(product) {
-  const link = element("a", "bag-card");
-  link.href = "#item/" + encodeURIComponent(product.sku);
-  link.dataset.sku = product.sku;
-  const cover = element("div", "bag-card__photo");
-  const [src] = photoSources(product);
-  if (src) {
-    const img = image(src, "");
-    img.loading = "lazy";
-    cover.append(img);
-  } else {
-    cover.textContent = "相片待補";
-  }
-  const info = element("div", "bag-card__info");
-  info.append(
-    element("span", "bag-card__brand", product.brand),
-    element("h3", "bag-card__name", product.name),
-    element("span", "bag-card__price", product.price || "詢價"),
-  );
-  if (product.status) info.append(element("span", "bag-card__status", product.status));
-  link.append(cover, info);
-  return link;
-}
+import { mountShowcase, productCard } from "../catalog-showcase.js";
 
 function createZoom() {
   const dialog = element("dialog", "bag-zoom");
@@ -136,6 +113,7 @@ function productInfo(product) {
 }
 
 export function initCollection({ onCatalogChange } = {}) {
+  const updateHomeShowcase = mountShowcase(document.getElementById("homeShowcase"));
   const home = document.getElementById("homeProducts");
   const detail = document.getElementById("mobileDetail");
   const requestDialog = document.getElementById("catalogDialog");
@@ -183,13 +161,15 @@ export function initCollection({ onCatalogChange } = {}) {
   }
 
   const feed = mountCatalog({
-    renderCard: makeCard,
+    renderCard: product => productCard(product),
+    onDisplay: mountShowcase(document.getElementById("catalogShowcase")),
     canRefresh: () => !requestDialog.open && !zoom.dialog.open,
     onChange(items, nextState) {
+      updateHomeShowcase(items);
       catalog = items;
       state = nextState;
       if (items.length) {
-        home.replaceChildren(...items.slice(0, 4).map(makeCard));
+        home.replaceChildren(...items.slice(0, 4).map(product => productCard(product)));
       } else {
         home.replaceChildren(element("p", "bag-list__empty", state === "error" ? "暫時無法查閱貨品。" : "暫時沒有已上架的商品。"));
         if (state === "error") home.append(button("重新載入", "catalog-brand", () => feed.reload()));

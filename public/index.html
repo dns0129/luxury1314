@@ -15,6 +15,8 @@
   <link rel="icon" href="/img/ai-mark.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="/styles.css" />
   <link rel="stylesheet" href="./catalog-requests.css" />
+  <link rel="stylesheet" href="./catalog-showcase.css" />
+  <link rel="stylesheet" href="./manifesto.css">
 </head>
 <body class="is-loading">
   <!-- ============ 開場動畫 ============ -->
@@ -100,7 +102,7 @@
     <!-- ============ 01 品牌理念 ============ -->
     <section class="maison" id="maison">
       <div class="wrap">
-        <h2 class="manifesto" id="manifesto">不只是包包奢侈，<br />而是讓你整個人<br />變成奢侈品。</h2>
+        <h2 class="manifesto" id="manifesto"><span class="manifesto__slide"><span>不只是包包奢侈，</span><span>而是讓你整個人</span><span>變成<em>奢侈品</em>。</span></span></h2>
         <div class="maison__foot">
           <p class="maison__copy" data-reveal>1314 Luxury 由創辦人棋棋 Kaki 主理，擁有十年歐洲奢侈品牌經驗。我哋係成立九年嘅歐洲專業代購團隊，於尖沙咀設持牌實體店，為你搜羅經典與當季，亦提供二手寄賣及收購服務。</p>
           <a class="signature" href="https://www.instagram.com/kakichau_1009/" target="_blank" rel="noopener" data-reveal>
@@ -120,9 +122,11 @@
     <!-- ============ 02 精選 ============ -->
     <section class="edit" id="edit">
       <div class="wrap">
-        <header class="section-head">
-          <h2 data-reveal>精選二手</h2>
+        <header class="collection-heading">
+          <h2>精選二手手袋</h2>
+          <p>價錢及現貨以門市確認為準。</p>
         </header>
+        <div class="showcase" id="catalogShowcase" aria-label="本期精選款式" role="region" hidden></div>
 
         <div class="catalog-tools">
           <div id="catalogBrands" class="catalog-brands" role="group" aria-label="按品牌篩選"></div>
@@ -162,7 +166,7 @@
           <div class="player" id="player">
             <button class="player__poster" id="playerPoster" type="button">
               <img src="/img/logo.jpg" alt="" width="96" height="96" loading="lazy" />
-              <span class="player__play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" /></svg></span>
+              <span class="player__play" aria-hidden="true">播放</span>
               <span class="player__label" id="playerLabel">播放最近一場直播重溫</span>
               <span class="player__hint">影片由 Facebook 提供，按下後才會載入</span>
             </button>
@@ -288,19 +292,25 @@
     <button type="button" id="refreshRequests" class="line-link" hidden>更新進度</button>
   </dialog>
 
-  <!-- ============ 產品大圖（可放大睇細節） ============ -->
-  <dialog class="lightbox" id="lightbox" aria-label="產品大圖">
-    <button class="lightbox__close" id="lbClose" type="button">關閉 <span aria-hidden="true">✕</span></button>
-    <button type="button" class="lightbox__view" id="lbView" aria-label="放大相片" aria-pressed="false"><img id="lbImg" alt="" draggable="false" /></button>
-    <p class="lightbox__tip" aria-hidden="true">點一下放大 · 移動睇細節</p>
-    <div class="lightbox__bar">
-      <p class="lightbox__cap"><span id="lbNo"></span><b id="lbName"></b><em id="lbSpec"></em></p>
-      <div class="lightbox__nav">
+  <dialog class="piece-dialog" id="lightbox" aria-labelledby="lbName">
+    <button class="piece-close" id="lbClose" type="button" aria-label="關閉商品詳情">×</button>
+    <div class="piece-gallery">
+      <button type="button" class="lightbox__view" id="lbView" aria-label="放大相片" aria-pressed="false"><img id="lbImg" alt="" draggable="false" /></button>
+      <p id="lbEmpty" hidden>相片待補</p>
+      <div class="piece-nav">
         <button id="lbPrev" type="button" aria-label="上一張">←</button>
-        <span id="lbCount">1 / 5</span>
+        <span id="lbCount"></span>
         <button id="lbNext" type="button" aria-label="下一張">→</button>
       </div>
-      <a class="btn btn--light" id="lbAsk" href="https://wa.me/85294177866" target="_blank" rel="noopener"><span>WhatsApp 查詢</span></a>
+    </div>
+    <div class="piece-info">
+      <p id="lbBrand" class="piece-brand"></p>
+      <h2 id="lbName" class="piece-name"></h2>
+      <p id="lbSpec"></p>
+      <p class="piece-price" id="lbPrice"></p>
+      <dl class="piece-facts" id="lbFacts"></dl>
+      <p class="piece-note">價錢及現貨以門市確認為準。</p>
+      <div class="piece-actions" id="lbActions"></div>
     </div>
   </dialog>
 
@@ -312,5 +322,6 @@
   <script src="/fluid.js" defer></script>
   <script type="module" src="./app.js"></script>
   <script type="module" src="./catalog.js"></script>
+  <script type="module" src="./manifesto.js"></script>
 </body>
 </html>

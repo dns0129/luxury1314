@@ -10,17 +10,14 @@
   <link rel="stylesheet" href="../typography.css">
   <link rel="stylesheet" href="./mobile.css">
   <link rel="stylesheet" href="../catalog-requests.css" />
+  <link rel="stylesheet" href="../catalog-showcase.css">
+  <link rel="stylesheet" href="../manifesto.css">
 </head>
 <body>
   <main>
     <section data-screen="top" id="top">
-      <div class="cover">
-        <img class="cover-photo" src="../img/kelly-3.jpg" alt="" width="821" height="1000" fetchpriority="high">
-        <div class="cover-copy">
-          <h1>精選<br>二手手袋</h1>
-          <a class="cover-link" href="#edit">瀏覽手袋<svg aria-hidden="true"><use href="./icons.svg#arrow"/></svg></a>
-        </div>
-      </div>
+      <header class="collection-heading"><h1>精選二手手袋</h1><a class="text-link" href="#edit">所有款式 ↗</a></header>
+      <div id="homeShowcase" class="showcase" role="region" aria-label="本期精選款式" hidden></div>
       <nav class="quick-links" aria-label="門市服務">
         <a href="#services"><svg aria-hidden="true"><use href="./icons.svg#tag"/></svg>寄賣與收購</a>
         <a href="#boutique"><svg aria-hidden="true"><use href="./icons.svg#pin"/></svg>到店睇貨</a>
@@ -33,7 +30,8 @@
     </section>
 
     <section data-screen="edit" id="edit" class="inset pane" hidden>
-      <h1>手袋目錄</h1>
+      <header class="collection-heading"><h1>手袋目錄</h1></header>
+      <div id="catalogShowcase" class="showcase" role="region" aria-label="本期精選款式" hidden></div>
       <label class="search-field"><svg aria-hidden="true"><use href="./icons.svg#search"/></svg><input id="catalogSearch" type="search" placeholder="搜尋貨號、品牌或款式" aria-label="搜尋貨號、品牌或款式" enterkeyhint="search"></label>
       <div id="catalogBrands" class="brand-filters" role="group" aria-label="按品牌篩選"></div>
       <p class="fine">價錢及現貨以門市確認為準。</p>
@@ -71,7 +69,9 @@
     </section>
     <section data-screen="maison" id="maison" class="inset pane" hidden>
       <a class="back-link" href="#boutique"><svg aria-hidden="true"><use href="./icons.svg#back"/></svg>門市</a>
-      <h1>關於 1314 Luxury</h1><div class="service"><img class="about-mark" src="../img/logo.jpg" width="85" height="85" alt="1314 Luxury 門市招牌"><p>1314 Luxury 由創辦人棋棋 Kaki 主理。團隊於尖沙咀設持牌實體店，提供歐洲名牌代購、二手寄賣及收購服務。</p><p>正牌正貨商標™ 認證商戶，提供全球寄送與門市面交。</p></div>
+      <h1>關於 1314 Luxury</h1>
+      <h2 class="manifesto" id="manifesto"><span class="manifesto__slide"><span>不只是包包奢侈，</span><span>而是讓你整個人</span><span>變成<em>奢侈品</em>。</span></span></h2>
+      <div class="service"><img class="about-mark" src="../img/logo.jpg" width="85" height="85" alt="1314 Luxury 門市招牌"><p>1314 Luxury 由創辦人棋棋 Kaki 主理。團隊於尖沙咀設持牌實體店，提供歐洲名牌代購、二手寄賣及收購服務。</p><p>正牌正貨商標™ 認證商戶，提供全球寄送與門市面交。</p></div>
       <a class="wide-link" href="https://www.instagram.com/kakichau_1009/" target="_blank" rel="noopener">創辦人 Kaki Chau<span aria-hidden="true">↗</span></a>
       <a class="wide-link" href="https://www.instagram.com/1314luxury_forlady/" target="_blank" rel="noopener">門市 Instagram<span aria-hidden="true">↗</span></a>
       <a class="wide-link" href="https://www.threads.com/@1314luxury_preowned" target="_blank" rel="noopener">門市 Threads<span aria-hidden="true">↗</span></a>
@@ -137,5 +137,6 @@
   </dialog>
   <noscript><p>請開啟 JavaScript 以瀏覽商品，或 <a href="https://wa.me/85294177866">WhatsApp 聯絡門市</a>。</p></noscript>
   <script type="module" src="./mobile.js"></script>
+  <script type="module" src="../manifesto.js"></script>
 </body>
 </html>

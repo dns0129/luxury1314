@@ -1,0 +1,108 @@
+/* The collection pairs the shop's portrait photographs with a crop of the leather. */
+.showcase, .piece-dialog, .collection-card, .collection-heading {
+  --porcelain: #f6f4f0;
+  --ink: #28201e;
+  --muted-ink: #665e58;
+  --seam: #dbd6ce;
+}
+.edit { padding: 40px 0 76px; background: #fdfcf9; }
+.edit > .wrap { width: min(1560px, 92%); }
+.collection-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 22px; color: var(--ink); }
+.collection-heading :is(h1,h2) { margin: 0; font: 500 clamp(1.8rem, 3vw, 2.9rem)/1.25 var(--font-heading); }
+.collection-heading p { font-size: .83rem; margin: 0; color: var(--muted-ink); }
+.showcase {
+  display: grid; grid-template-columns: 39% minmax(0,1fr); isolation: isolate;
+  background: #382c2c; color: #faf6ef;
+}
+.showcase__panel { display: flex; flex-direction: column; justify-content: center; position: relative; padding: 55px clamp(26px,5vw,96px) 72px; }
+.showcase__brand { font: 500 .88rem/1.5 var(--font-ui); margin: 0 0 10px; letter-spacing: .12em; }
+.showcase__name { margin: 0; font: 400 clamp(2.6rem,5.65vw,6rem)/.98 var(--font-brand); letter-spacing: -.045em; overflow-wrap: anywhere; }
+.showcase__action { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; margin-top: 18px; font: 400 .88rem var(--font-ui); text-decoration: underline; text-underline-offset: 6px; }
+.showcase__action::after { content: ''; display: block; width: 7px; height: 7px; border: solid currentColor; border-width: 1px 1px 0 0; transform: rotate(45deg); }
+.showcase__controls { position: absolute; left: clamp(26px,5vw,96px); bottom: 8px; display: flex; align-items: center; gap: 8px; }
+.showcase__controls button, .piece-nav button { width: 44px; height: 44px; font-size: 1.2rem; }
+.showcase__controls button:first-child { margin-left: -13px; }
+.showcase__count { font: 400 .82rem var(--font-ui); letter-spacing: .08em; }
+.showcase__visual { display: grid; grid-template-columns: 62% minmax(0,1fr); height: clamp(295px,27vw,442px); overflow: hidden; background: #ddd3c5; }
+.showcase__photo, .showcase__crop { display: block; position: relative; overflow: hidden; min-width: 0; height: 100%; }
+.showcase__photo img, .showcase__crop img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 66%; }
+.showcase__crop { border-left: 3px solid #fdfcf9; }
+.showcase__crop img { transform: scale(2.35); transform-origin: 52% 75%; }
+.showcase :focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
+.edit .catalog-tools { margin-top: 24px; border-top: none; border-bottom: 1px solid #cfc9c2; }
+.edit .products { margin-top: 20px; gap: 28px clamp(10px,1.25vw,22px); }
+.collection-card, .collection-card__link { display: block; width: 100%; min-width: 0; color: var(--ink); text-align: left; }
+.collection-card__media { display: grid; place-items: center; width: 100%; aspect-ratio: 4 / 4.45; background: #eae6e0; overflow: hidden; }
+.collection-card__media img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 65%; }
+.collection-card__caption { display: grid; gap: 4px; padding-block: 14px; }
+.collection-card__meta { display: flex; justify-content: space-between; gap: 4px 8px; flex-wrap: wrap; font: 500 .83rem/1.45 var(--font-ui); }
+.collection-card__stock, .collection-card__spec { color: var(--muted-ink); font: 400 .78rem/1.5 var(--font-ui); }
+.collection-card__name { font: 500 clamp(1.4rem,2.1vw,2.2rem)/1.1 var(--font-brand); letter-spacing: -.025em; }
+.collection-card__price { margin-top: 3px; font: 500 1.2rem/1.4 var(--font-brand); }
+.collection-card__caption, .piece-info { overflow-wrap: anywhere; }
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .collection-card__media img, .showcase__photo img { transition: transform .55s ease-out; }
+  .collection-card__link:hover img, .showcase__photo:hover img { transform: scale(1.035); }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .showcase__visual img { animation: reveal-piece .32s ease-out; }
+  @keyframes reveal-piece { from { opacity: .55; } to { opacity: 1; } }
+}
+.piece-dialog { width: min(1000px,94vw); max-height: 92dvh; margin: auto; border: none; padding: 0; color: var(--ink); background: #fffdfa; overscroll-behavior: contain; }
+.piece-dialog[open] { display: grid; grid-template-columns: 1.05fr 1fr; }
+.piece-dialog::backdrop { background: rgb(24 19 17 / 65%); }
+body:has(.piece-dialog[open]) { overflow: hidden; }
+.piece-close { position: absolute; z-index: 2; right: 8px; top: 8px; width: 44px; height: 44px; font: 300 1.8rem var(--font-ui); color: var(--ink); background: #fffdfa; }
+.piece-gallery { position: relative; min-width: 0; display: grid; place-items: center; background: var(--porcelain); }
+.piece-gallery .lightbox__view { width: 100%; height: clamp(320px,64dvh,660px); padding: 0; }
+.piece-gallery .lightbox__view img { width: 100%; height: 100%; object-fit: contain; }
+.piece-gallery .lightbox__view::after {
+  content: attr(aria-label); position: absolute; bottom: 12px; right: 12px; padding: 5px 9px;
+  font: 400 .75rem/1.5 var(--font-ui); background: #fffdfa; color: var(--ink); pointer-events: none;
+}
+.piece-nav { position: absolute; bottom: 12px; display: flex; align-items: center; gap: 4px; background: #fffdfa; font-size: .82rem; }
+.piece-info { align-self: center; padding: 50px clamp(22px,4vw,62px); }
+.piece-brand { margin: 0 0 8px; font: 500 .88rem var(--font-ui); }
+.piece-name { margin: 0; font: 500 clamp(2.4rem,4.1vw,4rem)/1.05 var(--font-brand); letter-spacing: -.035em; }
+#lbSpec { margin: 12px 0; color: var(--muted-ink); font-size: .92rem; }
+.piece-price { font: 500 1.75rem var(--font-brand); margin: 16px 0; }
+.piece-facts { display: grid; grid-template-columns: max-content 1fr; gap: 5px 22px; border-block: 1px solid var(--seam); padding-block: 14px; font-size: .88rem; }
+.piece-facts dt, .piece-note { color: var(--muted-ink); }
+.piece-facts dd { margin: 0; }
+.piece-note { font-size: .82rem; }
+.piece-actions { display: flex; flex-wrap: wrap; gap: 4px 24px; }
+.piece-actions > * { min-height: 44px; font-size: .88rem; }
+.piece-actions button { text-decoration: underline; text-underline-offset: 5px; }
+.piece-contact { width: 100%; display: grid; place-items: center; background: var(--ink); color: white; }
+[data-screen="top"] > .collection-heading { padding: 20px var(--side) 0; }
+[data-screen="edit"] .showcase { margin: 0 calc(-1 * var(--side)) 14px; }
+[data-screen="edit"] .search-field { border-radius: 0; border-width: 0 0 1px; background: transparent; padding-inline: 0; }
+[data-screen="edit"] .bag-grid, .home-collection .bag-grid { gap: 12px; }
+.item-pane .bag-gallery { background: #f1eeea; }
+.item-pane .bag-gallery__slide { aspect-ratio: 1.02; }
+.item-pane .bag-detail__ask { background: #382c2c; }
+/* The standalone phone preview also has a narrow layout in a wide browser. */
+.edit > .wrap, [data-screen="edit"], [data-screen="top"] { container-type: inline-size; }
+@container (max-width: 700px) {
+  .collection-heading { margin-bottom: 15px; align-items: center; flex-wrap: wrap; }
+  .collection-heading :is(h1,h2) { font-size: 1.85rem; }
+  .showcase { grid-template-columns: 46% minmax(0,1fr); }
+  .showcase__panel { padding: 24px 16px 52px; }
+  .showcase__brand { margin-bottom: 8px; font-size: .76rem; }
+  .showcase__name { font-size: clamp(1.9rem,8.7cqi,3.4rem); }
+  .showcase__controls { left: 16px; bottom: 0; gap: 1px; }
+  .showcase__action { margin-top: 8px; font-size: .8rem; gap: 7px; }
+  .showcase__visual { grid-template-columns: 1fr; height: auto; min-height: clamp(210px,59cqi,305px); }
+  .showcase__photo img { position: absolute; inset: 0; }
+  .showcase__crop { display: none; }
+  .collection-card__media { aspect-ratio: 4 / 5; }
+  .collection-card__caption { padding: 9px 0; }
+  .collection-card__name { font-size: 1.38rem; }
+  .collection-card__meta { font-size: .76rem; }
+  .collection-card__stock, .collection-card__spec { font-size: .74rem; }
+}
+@media (max-width: 700px) {
+  .piece-dialog[open] { display: block; }
+  .piece-gallery .lightbox__view { height: min(46dvh,360px); }
+  .piece-info { padding: 22px; }
+}

@@ -43,7 +43,7 @@ export function contactLink(product) {
 const searchText = value => String(value || "").normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase();
 
 // Both storefronts use the same public feed, filter controls and stock refresh rules.
-export function mountCatalog({ renderCard, onChange, canRefresh }) {
+export function mountCatalog({ renderCard, onDisplay, onChange, canRefresh }) {
   const grid = document.getElementById("products");
   const filters = document.getElementById("catalogBrands");
   const search = document.getElementById("catalogSearch");
@@ -63,6 +63,7 @@ export function mountCatalog({ renderCard, onChange, canRefresh }) {
       [item.sku, item.name, item.brand, item.details].some(value => searchText(value).includes(query)));
     grid.replaceChildren(...displayed.map(renderCard));
     grid.hidden = !displayed.length;
+    onDisplay?.(displayed);
     if (!displayed.length) {
       notice.textContent = query || brand ? "找不到相符商品，請試試其他品牌或貨號。" : "暫時沒有已上架的商品。";
     } else if (pages) {
@@ -99,7 +100,16 @@ export function mountCatalog({ renderCard, onChange, canRefresh }) {
       if (!response.ok) throw Error();
       const data = await response.json();
       if (!Array.isArray(data.items)) throw Error();
-      items = data.items.filter(item => item?.sku && item.status !== "待整理");
+      items = [];
+      const seen = new Set();
+      for (const item of data.items) {
+        if (!item?.sku || item.status === "待整理") continue;
+        const key = JSON.stringify([item.brand, item.name || item.sku].map(value => searchText(value).trim().replace(/\s+/g, " ")));
+        if (seen.has(key)) continue;
+        seen.add(key);
+        items.push(item);
+        if (items.length === 4) break;
+      }
     } catch {
       ready = false;
       applyCatalog([], "error");

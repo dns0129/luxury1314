@@ -57,33 +57,6 @@ import { initConcierge, initLive } from "./store-interactions.js";
     requestAnimationFrame(step);
   }
 
-  /* ---------- 品牌宣言：隨捲動逐字點亮 ---------- */
-  const manifesto = $("#manifesto");
-  const accentFrom = manifesto.textContent.indexOf("奢侈品。", 12);
-  let idx = 0;
-  const chars = [];
-  manifesto.innerHTML = manifesto.innerHTML
-    .split(/(<br\s*\/?>)/)
-    .map((part) => {
-      if (part.startsWith("<br")) return part;
-      return [...part].map((c) => {
-        const accent = idx >= accentFrom && idx < accentFrom + 3;
-        idx++;
-        return `<span class="ch${accent ? " is-accent" : ""}">${c}</span>`;
-      }).join("");
-    })
-    .join("");
-  chars.push(...$$(".ch", manifesto));
-  manifesto.setAttribute("aria-label", "不只是包包奢侈，而是讓你整個人變成奢侈品。");
-
-  function onManifesto() {
-    const r = manifesto.getBoundingClientRect();
-    const start = innerHeight * 0.85, end = innerHeight * 0.3;
-    const p = Math.min(1, Math.max(0, (start - r.top) / (start - end + r.height * 0.5)));
-    const lit = Math.round(p * chars.length);
-    chars.forEach((c, i) => c.classList.toggle("is-lit", i < lit));
-  }
-
   /* ---------- 視差 ---------- */
   const parallax = $$("[data-parallax]");
   function onParallax() {
@@ -100,13 +73,11 @@ import { initConcierge, initLive } from "./store-interactions.js";
     ticking = true;
     requestAnimationFrame(() => {
       onNav();
-      onManifesto();
       if (!calm) onParallax();
       ticking = false;
     });
   }, { passive: true });
   onNav();
-  onManifesto();
 
   const stage = $("#concierge");
   const input = $("#chatInput");
