@@ -56,6 +56,35 @@
 .inquiry-chat-compose button { min-height:42px; padding:8px 14px; border-radius:22px; background:#087867; color:white; font-weight:600; }
 .inquiry-chat-compose button:disabled { background:#dee6df; color:#586760; }
 .inquiry-chat-hint { display:block; margin-top:5px; color:#53665e; font-size:12px; }
-.patrol-message-chat .key-message { outline:2px solid #a15e14; outline-offset:3px; margin-block:8px; }
-.key-message-label { display:block; color:#75400a; font-size:12px; line-height:1.5; }
-.key-message mark { padding:0 2px; border-radius:4px; background:#ffdf93; color:#463111; box-decoration-break:clone; -webkit-box-decoration-break:clone; }
+.inquiry-chat-log .chat-annotation { max-width:89%; }
+.inquiry-chat-log .chat-annotation > .source-bubble { max-width:100%; }
+
+/* Keep the patrol inspector in place and theme only its conversation. */
+.patrol-message-chat[data-channel=whatsapp] .summary-scroll {
+  background: #efeae2 url("./img/chat-paper.svg") repeat;
+  background-size: 290px auto;
+}
+.patrol-message-chat:is([data-channel=wechat],[data-channel=instagram]) { background: white; color: #202124; }
+.patrol-message-chat:is([data-channel=wechat],[data-channel=instagram]) header {
+  background: white; color: #202124; border-bottom: 1px solid #e6e6e8;
+}
+.patrol-message-chat:is([data-channel=wechat],[data-channel=instagram]) .summary-subtitle { color: #62656a; }
+.patrol-message-chat:is([data-channel=wechat],[data-channel=instagram]) .summary-close { color: #44464b; background: #f2f2f4; }
+.patrol-message-chat[data-channel=wechat] .inquiry-avatar,
+.wechat-face { border-radius: 5px; color: #205d40; background: #dceee2; }
+.wechat-turn { display: flex; gap: 9px; align-items: flex-start; }
+.wechat-turn.sent { flex-direction: row-reverse; }
+.wechat-face { display: grid; place-items: center; width: 30px; height: 30px; flex: none; font-size: 14px; }
+.wechat-turn.sent .wechat-face { background: #f0dedc; color: #653e44; }
+.wechat-turn > :is(.source-bubble,.chat-annotation) { max-width: calc(100% - 50px); }
+.wechat-turn .source-bubble { --bubble: #f1f1f1; background: var(--bubble); border-radius: 5px; margin-top: 0; box-shadow: none; }
+.wechat-turn .from-shop { --bubble: #a6eb82; }
+.wechat-turn .source-bubble::before { border: 0; background: var(--bubble); width: 8px; height: 8px; top: 12px; left: -4px; transform: rotate(45deg); }
+.wechat-turn.sent .source-bubble::before { left: auto; right: -4px; }
+.patrol-message-chat[data-channel=instagram] .inquiry-avatar { color: #44204d; background: #f2e6f4; border: 1px solid #decbe1; }
+.patrol-message-chat[data-channel=instagram] .source-bubble { border-radius: 19px; background: #f0f0f2; color: #19191c; padding: 9px 14px; box-shadow: none; }
+.patrol-message-chat[data-channel=instagram] .source-bubble::before { display: none; }
+.patrol-message-chat[data-channel=instagram] .from-shop { background: linear-gradient(145deg,#7042d6,#484ed9); color: white; }
+.patrol-message-chat[data-channel=instagram] :is(.inquiry-chat-author,time) { color: #53535b; }
+.patrol-message-chat[data-channel=instagram] .from-shop :is(.inquiry-chat-author,time) { color: #f0edff; }
+.patrol-message-chat[data-channel=instagram] .from-shop .key-passage { background: #fff1bd; color: #352d1e; }

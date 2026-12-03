@@ -5,6 +5,7 @@ const routes = {
   source: ["原聊天", "原聊天", "patrol/?sourceChat=list", '<path d="M3 5h16v10H8l-5 4zM7 9h8"/>'],
   requests: ["交班", "門市交班", "requests/", '<path d="M3 8h16m-4-5 5 5-5 5M21 16H5m4-5-5 5 5 5"/>'],
   conversations: ["對話", "客戶對話", "#conversations", '<path d="M4 4h16v12H9l-5 4V4Zm4 5h8m-8 3h5"/>'],
+  "chat-simulator": ["模擬聊天", "模擬聊天", "chat-simulator/", '<path d="M3 4h15v11H8l-5 4V4Zm7 14h5l5 3v-9"/>'],
   patrol: ["巡查", "訊息巡查員", "patrol/", '<circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/>'],
   studio: ["AI", "AI 調試室", "#studio", '<path d="M3 7h9m5 0h4M3 17h3m5 0h10"/><circle cx="14" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/>']
 };
@@ -22,7 +23,7 @@ export function resumeDestination(value, owner, handoffsEnabled = false) {
   try { url = new URL(value, adminRoot); } catch { return null; }
   if (url.origin !== adminRoot.origin || !url.pathname.startsWith(adminRoot.pathname)) return null;
   const part = url.pathname.slice(adminRoot.pathname.length).replace(/index\.html$/, "").replace(/\/$/, "");
-  if (part === "products" || (part === "requests" && handoffsEnabled)) return url;
+  if (part === "products" || part === "chat-simulator" || (part === "requests" && handoffsEnabled)) return url;
   if (part === "patrol") {
     if (!owner) { url.searchParams.delete("sourceChat"); if (url.hash !== "#new") url.hash = "quotes"; }
     return url;
@@ -48,8 +49,9 @@ export function mountNavigation(container, activeArea, owner, handoffsEnabled = 
   nav.setAttribute("aria-label", "手機工作台");
   const areas = ["desk", "products"];
   if (handoffsEnabled) areas.push("requests");
-  if (owner) areas.push(["patrol", "studio"].includes(activeArea) ? activeArea : "conversations");
-  if (!owner) areas.push("patrol");
+  if (activeArea === "chat-simulator") areas.push(activeArea);
+  else if (owner) areas.push(["patrol", "studio"].includes(activeArea) ? activeArea : "conversations");
+  else areas.push("patrol");
   for (const area of areas) {
     const link = taskLink(area, true);
     if (area === activeArea) link.setAttribute("aria-current", "page");

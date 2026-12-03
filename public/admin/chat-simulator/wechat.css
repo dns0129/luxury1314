@@ -1,0 +1,94 @@
+.wx-back, .wa-list-title, #wxInfo, #wxPrompt { display: none; }
+#draft { resize: none; line-height: 1.45; }
+.chat-head #typing { background: transparent; padding: 0; width: auto; color: inherit; }
+[data-channel=whatsapp] #typing { font-size: 12px; font-weight: 400; }
+[data-channel=whatsapp] .chat-head:has(#typing:not([hidden])) #contactStatus { display: none; }
+
+/* The channel and AI settings stay outside the three panes of the simulated client. */
+#simulator {
+  --wx-canvas: #fff; --wx-dock: #f4f5f4; --wx-list: #fff;
+  --wx-green: #147548; --wx-out: #a6eb82; --wx-in: #f0f1f0; --wx-rule: #dedfdf;
+  --wx-text: #202522; --wx-quiet: #5b655e; color-scheme: light;
+  background: var(--wx-canvas);
+}
+.channel-body {
+  grid-template-columns: 54px clamp(194px, 19%, 252px) minmax(0, 1fr);
+}
+#simulator:fullscreen { width: 100%; height: 100%; max-height: none; border: 0; border-radius: 0; }
+.wx-dock { background: var(--wx-dock); color: var(--wx-quiet); display: flex; align-items: center; flex-direction: column; gap: 8px; padding-block: 22px 10px; }
+.wx-self { width: 34px; height: 34px; border-radius: 5px; object-fit: cover; margin-bottom: 8px; }
+.wx-dock button, #wxPrompt { display: grid; place-items: center; width: 40px; height: 40px; padding: 9px; color: inherit; border-radius: 5px; }
+.wx-dock button:hover, #wxPrompt:hover { background: #e4e9e6; }
+.wx-dock button[data-show-list] { color: var(--wx-green); }
+.wx-dock svg, #wxPrompt svg { width: 22px; height: 22px; stroke: currentColor; stroke-width: 1.7; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+#wxExpand { margin-top: auto; }
+.wx-inbox { display: block; background: var(--wx-list); border-right: 1px solid var(--wx-rule); color: var(--wx-text); min-width: 0; overflow: auto; }
+.wx-search { padding: 12px; background: var(--wx-list); }
+.wx-search input { min-height: 31px; padding: 4px 10px 4px 33px; border: 0; color: var(--wx-text); border-radius: 6px; background: #f0f2f0 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%235b655e' stroke-width='1.6'%3E%3Ccircle cx='6.5' cy='6.5' r='4.5'/%3E%3Cpath d='m10 10 4 4'/%3E%3C/svg%3E") 10px center no-repeat; }
+.wx-search input::placeholder { color: var(--wx-quiet); }
+.wx-row { position: relative; display: grid; grid-template-columns: 36px minmax(0,1fr) auto; align-items: center; column-gap: 9px; width: 100%; min-height: 65px; padding: 10px; text-align: left; color: inherit; }
+.wx-row::after { content: ''; position: absolute; bottom: 0; left: 55px; right: 10px; border-bottom: 1px solid var(--wx-rule); }
+.wx-row:hover { background: #f2f5f3; }
+.wx-row[aria-pressed=true] { background: var(--wx-green); color: #fff; }
+.wx-thumb { width: 36px; height: 36px; object-fit: cover; border-radius: 5px; }
+.wx-thumb[src$=".svg"], .wx-face[src$=".svg"] { background: #edd6d3; padding: 4px; }
+.wx-preview { min-width: 0; }
+.wx-preview strong, .wx-preview small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wx-preview strong { font-size: 14px; font-weight: 500; }
+.wx-preview small, .wx-row time { font-size: 12px; color: var(--wx-quiet); }
+.wx-row time { align-self: start; font-size: 11px; padding-top: 1px; }
+.wx-row[aria-pressed=true] :is(time,small) { color: #e5f9f0; }
+#wxNoResults { padding: 16px; font-size: 13px; color: var(--wx-quiet); }
+[data-channel=wechat] .sim-chat { color: var(--wx-text); background: var(--wx-canvas); }
+[data-channel=wechat] .chat-head { justify-content: flex-start; min-height: 55px; text-align: start; padding: 0 17px; border-bottom: 1px solid var(--wx-rule); background: var(--wx-canvas); }
+[data-channel=wechat] .chat-head :is(strong,#typing) { font: 500 16px/1.45 var(--font-ui); }
+[data-channel=wechat] #contactStatus { display: none; }
+[data-channel=wechat] #wxInfo { display: block; margin-left: auto; width: 42px; min-height: 42px; letter-spacing: .15em; color: var(--wx-quiet); }
+[data-channel=wechat] #wxInfo[aria-pressed=true] { color: var(--wx-green); }
+[data-channel=wechat] .transcript { padding: 16px clamp(13px,1.6vw,25px); background: var(--wx-canvas); scrollbar-color: #bac3bd transparent; scrollbar-width: thin; }
+[data-channel=wechat] .day-label { color: var(--wx-quiet); margin-bottom: 18px; }
+[data-channel=wechat] .sim-turn { gap: 12px; margin-bottom: 18px; }
+[data-channel=wechat] .wx-face { object-fit: cover; padding: 0; background: transparent; border-radius: 5px; }
+[data-channel=wechat] .wx-face[src$=".svg"] { background: #edd6d3; padding: 4px; }
+[data-channel=wechat] .sim-bubble { --bubble: var(--wx-in); color: var(--wx-text); border-radius: 6px; padding: 7px 12px; }
+[data-channel=wechat] .user .sim-bubble { --bubble: var(--wx-out); color: #092c1f; }
+[data-channel=wechat] .sim-bubble::before { top: 13px; width: 8px; height: 8px; left: -4px; }
+[data-channel=wechat] .user .sim-bubble::before { right: -4px; left: auto; }
+[data-channel=wechat] .turn-meta { display: none; }
+.wx-show-meta[data-channel=wechat] .turn-meta { display: flex; color: var(--wx-quiet); }
+[data-channel=wechat] .turn-meta time { color: var(--wx-quiet); }
+[data-channel=wechat] #composer { display: grid; grid-template: minmax(48px,1fr) 34px / 1fr auto; align-items: stretch; gap: 2px; height: clamp(105px,16vh,165px); margin: 2px 8px 8px; padding: 7px 10px; border: 1px solid var(--wx-rule); border-radius: 8px; background: var(--wx-canvas); }
+[data-channel=wechat] #draft { grid-column: 1/-1; padding: 4px 2px; background: transparent; border: 0; color: var(--wx-text); min-height: 0; box-shadow: none; }
+[data-channel=wechat] #composer:focus-within { border-color: #888; }
+[data-channel=wechat] #draft::placeholder { color: var(--wx-quiet); }
+[data-channel=wechat] #wxPrompt { display: grid; height: 32px; width: 32px; padding: 5px; color: var(--wx-quiet); }
+[data-channel=whatsapp] #wxPrompt { display: none; }
+[data-channel=wechat] #send { align-self: center; min-height: 29px; border-radius: 5px; background: var(--wx-green); color: #fff; }
+[data-channel=wechat] #send:disabled { background: #eef1ef; color: #647169; opacity: 1; }
+[data-channel=wechat] :is(.wx-dock,.wx-inbox,.sim-chat) :focus-visible:where(:not(textarea)) { outline: 2px solid var(--wx-green); outline-offset: -2px; }
+[data-channel=whatsapp] .channel-body {
+  grid-template-columns: 52px clamp(220px,24%,300px) minmax(0,1fr);
+}
+[data-channel=whatsapp] .wx-dock { background: #f0f4f2; border-inline-end: 1px solid #dce4df; }
+[data-channel=whatsapp] .wx-dock [data-show-list] { background: #d7ebe2; border-radius: 50%; color: #086452; }
+[data-channel=whatsapp] .wa-list-title { display: block; padding: 13px 14px 0; font: 600 21px/1.4 var(--font-ui); }
+[data-channel=whatsapp] .wx-search input { border-radius: 16px; }
+[data-channel=whatsapp] .wx-thumb, [data-channel=whatsapp] .wx-self { border-radius: 50%; }
+[data-channel=whatsapp] .wx-row { grid-template-columns: 42px minmax(0,1fr) auto; }
+[data-channel=whatsapp] .wx-thumb { width: 42px; height: 42px; }
+[data-channel=whatsapp] .wx-row[aria-pressed=true] { background: #e2f1e9; color: #173d31; }
+[data-channel=whatsapp] .wx-row[aria-pressed=true] :is(time,small) { color: #426255; }
+[data-channel=whatsapp] .chat-head .shop-face { object-fit: cover; padding: 0; }
+[data-channel=whatsapp] .chat-head .shop-face[src$=".svg"] { padding: 4px; }
+@media (max-width: 800px) {
+  .wx-dock, .wx-inbox { display: none; }
+  .wx-list-open .wx-inbox { display: block; height: 100%; }
+  .wx-list-open .sim-chat { display: none; }
+  [data-channel=wechat] .chat-head { justify-content: space-between; min-height: 45px; padding: 0 4px; }
+  .wx-back { display: block; color: inherit; font: 28px/1 var(--font-ui); min-width: 44px; min-height: 44px; }
+  [data-channel=wechat] #wxInfo { margin: 0; }
+  [data-channel=wechat] #composer { display: flex; align-items: center; gap: 8px; margin: 0; padding: 6px 8px; height: auto; border-radius: 0; border: 0; border-top: 1px solid var(--wx-rule); }
+  [data-channel=wechat] #wxPrompt { display: none; }
+  [data-channel=wechat] #draft { min-height: 42px; padding: 9px 10px; background: #f3f5f4; }
+  [data-channel=wechat] #send { min-height: 42px; }
+}

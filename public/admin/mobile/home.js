@@ -25,6 +25,7 @@ function showDesk(session) {
   byId("staffDesk").hidden = false;
   byId("identity").textContent = preview ? "公開唯讀預覽" : session.username + " · " + (owner ? "店主" : "店員");
   byId("dailyTasks").replaceChildren(taskLink("products"));
+  if (!preview) byId("dailyTasks").append(taskLink("chat-simulator"));
   if (!owner) byId("dailyTasks").append(taskLink("patrol"));
   if (handoffsEnabled) byId("dailyTasks").append(taskLink("requests"));
   const menu = byId("ownerTasks");

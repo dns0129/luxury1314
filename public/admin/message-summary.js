@@ -1,4 +1,6 @@
-import {messageImportance} from "./patrol/message-importance.js";
+import {appendChatText,circleMessage} from "./patrol/chat-annotation.js";
+import {keyPassages} from "./patrol/message-importance.js";
+
 // A non-modal inspector: the record list and the workspace navigation stay interactive.
 let panel, opener;
 const formatTime = new Intl.DateTimeFormat("zh-HK", {timeZone:"Asia/Hong_Kong",month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",hour12:false});
@@ -166,69 +168,45 @@ function addDemoComposer(panel,content,log,replies) {
   panel.append(foot);
 }
 
-function markKeyDetails(paragraph,spans) {
-  const text = paragraph.textContent;
-  const fragments = document.createDocumentFragment();
-  let end = 0;
-  for (const {start,length} of spans) {
-    fragments.append(text.slice(end,start),el("mark",text.slice(start,start+length)));
-    end = start+length;
-  }
-  fragments.append(text.slice(end));
-  paragraph.replaceChildren(fragments);
-}
-
-export async function openPatrolMessageChat({title,channel,replies,load},trigger) {
+export async function openPatrolMessageChat({title,channel,channelId,load},trigger) {
   const {panel,content,head} = openChatPanel(title,channel,trigger);
   panel.classList.add("patrol-message-chat");
-  const status = el("p","正在讀取原聊天…","inquiry-chat-source");
+  panel.dataset.channel = channelId || "";
+  const status = el("p","正在讀取聊天記錄…","inquiry-chat-source");
   status.setAttribute("role","status");
   content.append(status);
-  let result;
   try {
-    result = await load();
+    const {thread,demo,focusId} = await load();
+    if (!panel.isConnected) return;
+    panel.dataset.channel = thread.channel || channelId || "";
+    head.querySelector(".summary-subtitle").textContent = channel + (demo ? " · 模擬對話" : " · 聊天記錄");
+    const log = el("div",null,"inquiry-chat-log");
+    log.setAttribute("role","region");
+    log.setAttribute("aria-label","完整聊天記錄");
+    let target;
+    for (const message of thread.messages) {
+      const bubble = addBubble(log,{role:message.outgoing ? "shop" : "user",time:message.time},message.author);
+      const parts = keyPassages(message);
+      appendChatText(bubble.querySelector("p"),message.text,parts);
+      const entry = parts.length ? circleMessage(bubble,parts) : bubble;
+      if (panel.dataset.channel === "wechat") {
+        const row = el("div",null,"wechat-turn");
+        row.classList.toggle("sent",message.outgoing === true);
+        const face = el("span",Array.from(message.author || title || "客")[0],"wechat-face");
+        face.setAttribute("aria-hidden","true");
+        row.append(face,entry);
+        log.append(row);
+      } else if (parts.length) log.append(entry);
+      if (message.id === focusId) target = bubble;
+    }
+    content.replaceChildren(log);
+    if (target) content.scrollTop = target.getBoundingClientRect().top - content.getBoundingClientRect().top -
+      (content.clientHeight - target.offsetHeight)/2;
   } catch (error) {
     if (!panel.isConnected) return;
     status.textContent = error.message;
     const retry = el("button","重新讀取","button secondary");
-    retry.type = "button";
-    retry.onclick = () => openPatrolMessageChat({title,channel,replies,load},trigger);
+    retry.onclick = () => openPatrolMessageChat({title,channel,channelId,load},trigger);
     content.append(retry);
-    return;
   }
-  if (!panel.isConnected) return;
-  const {thread,focusId,demo} = result;
-  head.querySelector(".summary-subtitle").textContent = channel + (demo ? " · 模擬對話" : " · 聊天記錄");
-  const context = el("div",null,"inquiry-chat-context");
-  context.append(el("strong",thread.messages.length + " 則原訊息"));
-  const jump = el("button","返回所選訊息","chat-original");
-  jump.type = "button";
-  context.append(jump);
-  head.after(context);
-  const log = el("div",null,"inquiry-chat-log");
-  log.setAttribute("role","region");
-  log.setAttribute("aria-label","完整聊天記錄");
-  content.replaceChildren(log);
-  let target;
-  for (const m of thread.messages) {
-    const bubble = addBubble(log,{...m,role:m.outgoing === true ? "shop" : "user"},m.author);
-    if (m.id === focusId) target = bubble;
-    const importance = messageImportance(m);
-    if (importance) {
-      bubble.classList.add("key-message");
-      bubble.prepend(el("strong",importance.label,"key-message-label"));
-      markKeyDetails(bubble.querySelector("p"),importance.spans);
-    }
-  }
-  if (demo) {
-    if (!replies.has(thread.id)) replies.set(thread.id,[]);
-    addDemoComposer(panel,content,log,replies.get(thread.id));
-  }
-  const locate = () => {
-    if (!target || !panel.isConnected) return;
-    const centre = Math.max(8,(content.clientHeight-target.offsetHeight)/2);
-    content.scrollTop += target.getBoundingClientRect().top - content.getBoundingClientRect().top - centre;
-  };
-  jump.onclick = locate;
-  requestAnimationFrame(locate);
 }

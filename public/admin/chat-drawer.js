@@ -1,3 +1,6 @@
+import {createWhatsAppDock} from "./whatsapp-dock.js";
+import {appendChatText,circleMessage} from "./patrol/chat-annotation.js";
+import {keyPassages} from "./patrol/message-importance.js";
 const clock = new Intl.DateTimeFormat("zh-HK", {timeZone:"Asia/Hong_Kong", hour:"2-digit", minute:"2-digit", hour12:false});
 const calendar = new Intl.DateTimeFormat("zh-HK", {timeZone:"Asia/Hong_Kong", year:"numeric", month:"long", day:"numeric"});
 const channels = {whatsapp:"WhatsApp", instagram:"Instagram", wechat:"微信", peer:"同行私訊"};
@@ -67,6 +70,8 @@ export function mountChatDrawer() {
   panel.id = "sourceChats";
   panel.setAttribute("aria-labelledby","sourceChatsTitle");
   panel.innerHTML = '<aside class="chat-rail" aria-label="聊天列表" hidden></aside><header class="source-chat-head"><button type="button" class="chat-back" aria-label="返回聊天列表"></button><span class="chat-portrait"></span><div class="chat-heading"><h1 id="sourceChatsTitle">原聊天</h1><p class="chat-caption"></p></div><button type="button" class="chat-fold">返回看板</button></header><div class="chat-body"></div>';
+  const dock = createWhatsAppDock(new URL("../img/ai-mark.svg", import.meta.url).href);
+  panel.prepend(dock);
   document.body.append(panel);
   const title = panel.querySelector("h1"), caption = panel.querySelector(".chat-caption"),
     body = panel.querySelector(".chat-body"), portrait = panel.querySelector(".chat-portrait"),
@@ -76,9 +81,11 @@ export function mountChatDrawer() {
   let threads = [], current = "", sources = [], sourceIndex = 0;
   let listFilter = "all", filter = "", origin, ticket = 0;
 
-  function routeUrl(value) {
+  function routeUrl(value, channel) {
     const url = new URL(location.href);
     url.searchParams.set("sourceChat",value);
+    if (channel === "whatsapp") url.searchParams.set("sourceChannel",channel);
+    else url.searchParams.delete("sourceChannel");
     if (!url.hash && workspace.querySelector('[data-workspace="home"]')) url.hash = "conversations";
     return url;
   }
@@ -96,9 +103,9 @@ export function mountChatDrawer() {
     };
     return link;
   }
-  function navigate(value, ids, depth, replace = false, index = 0) {
+  function navigate(value, ids, depth, replace = false, index = 0, channel = panel.dataset.channel) {
     const state = {...history.state, sourcePage: {depth,ids,index}};
-    history[replace ? "replaceState" : "pushState"](state,"",routeUrl(value));
+    history[replace ? "replaceState" : "pushState"](state,"",routeUrl(value,channel));
   }
   function close() {
     if (history.state?.sourcePage?.depth > 0) {
@@ -106,15 +113,18 @@ export function mountChatDrawer() {
     } else {
       const url = new URL(location.href);
       url.searchParams.delete("sourceChat");
+      url.searchParams.delete("sourceChannel");
       const state = {...history.state};
       delete state.sourcePage;
       history.replaceState(state,"",url);
       sync();
     }
   }
-  function open(ids = [], from = tab) {
+  function open(ids = [], from = tab, channel = "") {
+    filter = "";
+    listFilter = "all";
     origin = from;
-    navigate("list",ids,1);
+    navigate("list",ids,1,false,0,channel);
     return sync();
   }
   function resetHeader() {
@@ -127,19 +137,21 @@ export function mountChatDrawer() {
     const url = new URL(location.href);
     const value = url.searchParams.get("sourceChat");
     if (value === null || !panel.open) return;
+    panel.dataset.channel = url.searchParams.get("sourceChannel") === "whatsapp" ? "whatsapp" : "";
+    const scopedThreads = panel.dataset.channel ? threads.filter(t => t.channel === panel.dataset.channel) : threads;
     const ids = history.state?.sourcePage?.ids || [];
     const wanted = new Set(ids);
     sources = [];
     if (ids.length) {
-      for (const t of threads) for (const m of t.messages) {
+      for (const t of scopedThreads) for (const m of t.messages) {
         if (wanted.has(m.id) || m.sourceIds.some(id => wanted.has(id))) sources.push({thread:t.id,id:m.id,time:m.time});
       }
       sources.sort((a,b) => Date.parse(a.time) - Date.parse(b.time));
     }
     sourceIndex = Math.min(history.state?.sourcePage?.index || 0, Math.max(0,sources.length-1));
     const source = sources[sourceIndex];
-    const thread = source ? threads.find(t => t.id === source.thread) : threads.find(t => t.routeId === value);
-    const showRail = !narrow.matches && threads.length > 0;
+    const thread = source ? threads.find(t => t.id === source.thread) : scopedThreads.find(t => t.routeId === value);
+    const showRail = !narrow.matches && scopedThreads.length > 0;
     rail.hidden = !showRail;
     if (!showRail) rail.replaceChildren();
     if (thread) {
@@ -202,6 +214,7 @@ export function mountChatDrawer() {
     title.textContent = thread.name;
     const authors = [...new Set(thread.messages.map(m => m.author).filter(Boolean))];
     caption.textContent = thread.isGroup ? authors.join("、") : channels[thread.channel] || thread.channel;
+    if (panel.dataset.channel === "whatsapp") caption.textContent = "WhatsApp · " + (workspace.querySelector("#messageDesk")?.dataset.demo === "true" ? "模擬對話" : "聊天記錄");
     caption.title = caption.textContent;
     portrait.replaceChildren(avatar(thread));
     back.hidden = !narrow.matches;
@@ -220,14 +233,17 @@ export function mountChatDrawer() {
       const bubble = element("article","source-bubble" + (m.outgoing ? " from-shop" : ""));
       const startsRun = lastAuthor !== m.author || lastOutgoing !== m.outgoing;
       bubble.classList.toggle("first-bubble", startsRun);
-      if (thread.isGroup && !m.outgoing && startsRun) {
+      if (panel.dataset.channel === "whatsapp" || (thread.isGroup && !m.outgoing && startsRun)) {
         const author = element("strong","chat-author",m.author || thread.name);
         author.style.color = colors(author.textContent)[1];
         bubble.append(author);
       }
       lastAuthor = m.author;
       lastOutgoing = m.outgoing;
-      bubble.append(element("span","chat-verbatim",m.text));
+      const original = element("span","chat-verbatim");
+      const parts = keyPassages(m);
+      appendChatText(original,m.text,parts);
+      bubble.append(original);
       const time = element("time","chat-time",clock.format(date));
       time.dateTime = m.time;
       bubble.append(time);
@@ -236,7 +252,7 @@ export function mountChatDrawer() {
         bubble.setAttribute("aria-label","來源訊息");
         target = bubble;
       }
-      scroll.append(bubble);
+      scroll.append(circleMessage(bubble,parts));
     }
     body.append(scroll);
     const footer = element("footer","chat-readbar");
@@ -283,7 +299,8 @@ export function mountChatDrawer() {
     const tabs = element("div","chat-filters");
     const list = element("div","chat-threads");
     container.replaceChildren();
-    if (container === rail) container.append(element("h3","chat-rail-heading","聊天"));
+    for (const button of dock.querySelectorAll("button")) button.setAttribute("aria-pressed",String(button.dataset.waView === "對話"));
+    if (container === rail) container.append(element("h3","chat-rail-heading",panel.dataset.channel === "whatsapp" ? "對話" : "聊天"));
     container.append(searchBox,tabs,list);
     for (const [value,label] of [["all","全部"],["group","群組"],["private","私訊"]]) {
       const choice = control(label,"chat-filter");
@@ -295,6 +312,7 @@ export function mountChatDrawer() {
       for (const choice of tabs.children) choice.setAttribute("aria-pressed",String(choice.value === listFilter));
       list.replaceChildren();
       for (const t of threads) {
+        if (panel.dataset.channel && t.channel !== panel.dataset.channel) continue;
         if (!t.name.toLowerCase().includes(filter.trim().toLowerCase())) continue;
         if ((listFilter === "group" && !t.isGroup) || (listFilter === "private" && t.isGroup)) continue;
         const last = t.messages.at(-1);
@@ -322,6 +340,18 @@ export function mountChatDrawer() {
     search.oninput = () => { filter = search.value; update(); };
     update();
   }
+  dock.onclick = event => {
+    const selected = event.target.closest("button[data-wa-view]");
+    if (!selected) return;
+    const view = selected.dataset.waView;
+    if (view === "對話") { drawList(rail); return; }
+    for (const button of dock.querySelectorAll("button")) button.setAttribute("aria-pressed",String(button === selected));
+    const info = {
+      通話:"聊天記錄未提供通話資料。", 動態:"聊天記錄未提供動態。", 已加星號:"聊天記錄未提供星號資料。",
+      已封存:"聊天記錄未提供封存狀態。", 設定:"原聊天以唯讀方式顯示。", 個人檔案:"聊天記錄未提供 WhatsApp 個人檔案。",
+    };
+    rail.replaceChildren(element("h3","chat-rail-heading",view),element("p","chat-empty",info[view]));
+  };
   back.onclick = () => {
     const depth = history.state?.sourcePage?.depth || 0;
     if (depth > 1) history.back();
@@ -346,9 +376,9 @@ export function mountChatDrawer() {
   window.mobileShellReady?.then(addMobileEntry);
   sync();
 }
-export function openSourceChat(ids, from) {
+export function openSourceChat(ids, from, channel) {
   mountChatDrawer();
-  return drawer?.open(ids, from);
+  return drawer?.open(ids, from, channel);
 }
 export function resetChatDrawer() {
   drawer?.destroy();

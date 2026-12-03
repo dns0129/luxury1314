@@ -105,7 +105,7 @@ import { isOwner, resumeDestination } from "./mobile/navigation.js";
   async function openWorkspace(user) {
     window.setWorkspaceHandoffs?.(user.handoffsEnabled);
     const next = resumeDestination(new URLSearchParams(location.search).get("next"), isOwner(user), user.handoffsEnabled);
-    if (next && ["./products/", "./patrol/"].some(path => next.pathname === new URL(path, location.href).pathname)) {
+    if (next && ["./products/", "./patrol/", "./chat-simulator/"].some(path => next.pathname === new URL(path, location.href).pathname)) {
       location.replace(next);
       return;
     }

@@ -63,23 +63,11 @@ const groupLines = [
 ];
 const groupText = groupLines.map(([author,text],i) => "[01/12/2026, 17:0" + i + ":00] " + author + ": " + text).join("\n");
 const bagNames = ["Lindy 26","Picotin 18","Kelly 28","Classic Flap","Lady Dior","Evelyne TPM","Speedy 25","Puzzle Small"];
-function sampleRecords() {
-  const channels = ["whatsapp","instagram","wechat","peer"];
-  return Array.from({length:192},(_,index) => {
-    const thread = Math.floor(index / 8), turn = index % 8;
-    const channel = channels[thread % 4], name = bagNames[thread % bagNames.length];
-    const dialogue = [
-      "想問 "+name+" 有甚麼顏色可選？","目前整理了兩件樣本，可先告知偏好。",
-      "偏好中性色，可以看四角嗎？","可以，會安排補拍四角及五金。",
-      "是否附有原裝塵袋？","資料表已登記塵袋，提貨前再核對。",
-      "請留意週末的看貨時段。","已記下週末偏好，會由店員確認時間。",
-    ];
-    return {externalId:"demo-patrol-inbox-" + (index+1),channel,kind:turn % 2 ? "outgoing" : "incoming",
-      sourceType:"private_message",demo:true,isPeer:channel !== "whatsapp",
-      title:name+"・"+["款式","成色","配件","預約"][Math.floor(turn/2)],content:dialogue[turn],
-      contact:prefix+"聯絡人 "+String(thread+1).padStart(2,"0"),author:"",
-      occurredAt:new Date(Date.UTC(2026,10,26+thread%6,1+Math.floor(thread/6),turn*4)).toISOString()};
-  });
+async function sampleRecords() {
+  const file = new URL("../deploy/seed/patrol-demo.json",import.meta.url);
+  const seed = JSON.parse(await readFile(file,"utf8"));
+  return seed.filter(row => row.externalId.startsWith("demo-quote-dec-") && !row.originId)
+    .map(({id,source,...record}) => record);
 }
 const flow = (op,body) => request("/patrol/flow"+(op ? "/"+op : ""),body);
 async function ensureCase(body) {
@@ -115,12 +103,13 @@ async function main() {
       seeded:previous.data.seeded, groupImport:previous.data.groupImport, scanMessageCount:previous.data.scanMessageCount, positiveScan:previous.data.positiveScan,
     }];
   }
-  const records = sampleRecords();
+  const records = await sampleRecords();
   const seeded = await request("/patrol/import",{records});
   const repeat = await request("/patrol/import",{records});
   assert.deepEqual(repeat,{added:0,duplicates:records.length});
-  const contactQuery=encodeURIComponent(prefix+"聯絡人 01");
-  const selected=(await request("/patrol?kind=incoming&q="+contactQuery)).items.find(row=>row.externalId==="demo-patrol-inbox-1");
+  const first = records.find(record => record.kind === "incoming");
+  const contactQuery=encodeURIComponent(first.contact);
+  const selected=(await request("/patrol?kind=incoming&q="+contactQuery)).items.find(row=>row.externalId===first.externalId);
   assert(selected);
   await request("/patrol/save-finding",{id:selected.id});
   assert.equal((await request("/patrol/save-finding",{id:selected.id})).added,false);
@@ -133,10 +122,11 @@ async function main() {
   assert.deepEqual(again,{added:0,duplicates:groupLines.length});
   const snapshot = await flow(), ids = sourceIds(snapshot);
   const {threads} = await request("/patrol/chats");
-  const mine = threads.filter(t=>t.name.startsWith(prefix+"聯絡人 "));
-  assert.equal(mine.length,24);
-  assert.equal(mine.reduce((n,t)=>n+t.messages.length,0),192);
-  notes.data={seeded, duplicateImport:repeat, inboxThreads:mine.length, inboxMessages:192,
+  const contacts = new Set(records.map(record=>record.contact));
+  const mine = threads.filter(t=>contacts.has(t.name));
+  assert.equal(mine.length,contacts.size);
+  assert.equal(mine.reduce((n,t)=>n+t.messages.length,0),records.length);
+  notes.data={seeded, duplicateImport:repeat, inboxThreads:mine.length, inboxMessages:records.length,
     group,groupMessages:groupLines.length,groupImport:imported,duplicateGroupImport:again, casesSeeded:10,
     scanMessageCount:snapshot.messages.length,sourceIds:ids, positiveCase:c.id,negativeCase:absent.id, savedFinding:selected.id};
   await save();

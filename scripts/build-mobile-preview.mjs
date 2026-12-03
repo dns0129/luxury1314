@@ -42,7 +42,7 @@ async function copyPreview(folder = "") {
   }
 }
 await copyPreview();
-for (const asset of ["metrics-charts.js", "metrics-charts.css", "home-views.css", "message-summary.css"]) {
+for (const asset of ["metrics-charts.js", "metrics-charts.css", "home-views.css", "message-summary.css", "whatsapp-dock.css"]) {
   await cp(path.join(site, "admin", asset), path.join(output, "admin", asset));
 }
 await cp(path.join(site, "img"), path.join(output, "img"), { recursive: true });

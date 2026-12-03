@@ -99,7 +99,16 @@ export function mountCatalog({ renderCard, onChange, canRefresh }) {
       if (!response.ok) throw Error();
       const data = await response.json();
       if (!Array.isArray(data.items)) throw Error();
-      items = data.items.filter(item => item?.sku && item.status !== "待整理");
+      items = [];
+      const seen = new Set();
+      for (const item of data.items) {
+        if (!item?.sku || item.status === "待整理") continue;
+        const key = JSON.stringify([item.brand, item.name || item.sku].map(value => searchText(value).trim().replace(/\s+/g, " ")));
+        if (seen.has(key)) continue;
+        seen.add(key);
+        items.push(item);
+        if (items.length === 4) break;
+      }
     } catch {
       ready = false;
       applyCatalog([], "error");

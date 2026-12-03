@@ -1,12 +1,9 @@
-import {openSourceChat} from "../chat-drawer.js";
-import {openMessageSummary, openDemoInquiryChat, closeMessageSummary} from "../message-summary.js";
+import {openMessageSummary, openPatrolMessageChat, openDemoInquiryChat, closeMessageSummary} from "../message-summary.js";
 const categoryNames = {inquiry:"詢價", received:"收到詢價", purchase_invite:"發出採購邀請"};
 const priorityNames = {urgent:"緊急", high:"優先", normal:"一般"};
-const sourceNames = {ai:"客戶 AI", manual:"店員手動", legacy:"歷史記錄"};
+const sourceNames = {auto_demo:"AI 詢價演示",ai:"客戶 AI", manual:"店員手動", legacy:"歷史記錄"};
 const priorityRank = {urgent:0, high:1, normal:2};
 const caseNames = {waiting: "等貨", review: "核貨中", sent: "待客回覆", booked: "已約看", closed: "已結束"};
-const stockNames = {pending: "待核實", available: "可約看", held: "已留貨", sold: "已售出"};
-const priceNames = {unknown: "待確認", trade: "同行價", retail: "可直接報客"};
 const examples = {
   offer: [
     "[01/12/2026, 11:15] May: Hermès Kelly 25 黑色銀扣，貨號 LK228，行家價 HK$137,800，四角輕微磨痕，附盒及塵袋，12月2日下午可約睇。",
@@ -19,7 +16,6 @@ const examples = {
 const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt = new Intl.DateTimeFormat("zh-HK", {timeZone:"Asia/Hong_Kong", year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false});
 const when = value => value && Number.isFinite(Date.parse(value)) ? fmt.format(new Date(value)) : String(value || "—");
-const amount = (value, currency) => Number(value) > 0 ? (currency || "") + " " + Number(value).toLocaleString("en-HK",{maximumFractionDigits:2}) : "待確認";
 const status = (key, names) => '<span class="flow-status" data-state="' + esc(key) + '">' + esc(names[key] || key) + '</span>';
 const options = (items, value) => Object.entries(items).map(([id,label]) => '<option value="' + esc(id) + '"' + (id === value ? " selected" : "") + '>' + esc(label) + '</option>').join("");
 const button = (label, action, style = "", attrs = "") => '<button type="button" class="button ' + style + '" data-action="' + action + '" ' + attrs + '>' + esc(label) + '</button>';
@@ -40,8 +36,7 @@ function dateInput(value) {
 
 export function setupQuoteDesk(api, {session, owner}) {
   const root = document.getElementById("flowRoot");
-  let data, activeId = "", draft = null, busy = false, note = "", noteError = false;
-  const selected = new Map();
+  let data, activeId = "", busy = false, note = "", noteError = false;
   const demoReplies = new Map();
   const filters = {owner:"", status:"", category:"", priority:"", source:""};
   let casePage = 0;
@@ -51,15 +46,12 @@ export function setupQuoteDesk(api, {session, owner}) {
     priorityRank[a.priority] - priorityRank[b.priority] || Date.parse(b.time) - Date.parse(a.time));
   const limited = () => !owner || data?.limited === true;
   const active = () => data?.cases.find(c => c.id === activeId);
-  const linked = lot => lot.caseIds?.includes(activeId);
-  const eligible = lot => active()?.status !== "closed" && linked(lot) && lot.status === "available" && !lot.duplicateOf && !lot.suspectedDuplicateOf &&
-    lot.pricedCaseId === activeId && Number(lot.clientAmount) > 0 && !!lot.verifiedAt;
   const dialog = document.createElement("dialog");
   dialog.id = "flowTask";
   dialog.className = "flow-dialog";
   dialog.setAttribute("aria-labelledby","flowDialogTitle");
   root.after(dialog);
-  let dialogTask = null, dialogLot = null, newCasePending = false;
+  let dialogTask = null, newCasePending = false;
 
   function showNote(text, error = false) {
     note = text;
@@ -79,66 +71,23 @@ export function setupQuoteDesk(api, {session, owner}) {
       item.source ||= "legacy";
     }
     if (!visibleCases().some(c => c.id === activeId)) activeId = visibleCases()[0]?.id || "";
-    for (const [id, rev] of selected) {
-      const lot = data.lots.find(l => l.id === id);
-      if (!lot || !eligible(lot) || lot.revision !== rev) {
-        selected.delete(id);
-        draft = null;
-      }
-    }
-  }
-  function sourceButton(lot, full = false) {
-    return '<button type="button" class="chat-original" data-action="' + (full ? "chat" : "source-summary") +
-      '" data-id="' + esc(lot.id) + '">' + (full ? "查看原聊天" : "來源摘要") + '</button>';
   }
   function caseBadges(c) {
     return '<span class="flow-classification"><span class="flow-priority" data-priority="' + esc(c.priority) + '">' +
       esc(priorityNames[c.priority]) + '</span><span class="flow-kind">' + esc(categoryNames[c.category]) + '</span></span>';
   }
-  function lotHistory(lot) {
-    const entries = lot.history || [];
-    if (!entries.length) return "";
-    return '<details class="flow-source"><summary>變更記錄（' + entries.length + '）</summary><ol class="flow-messages">' +
-      entries.slice().reverse().map(v => '<li><time>' + esc(when(v.at)) + '</time><p>' + esc(v.reason) + '</p><small>變更前 · ' +
-        esc(stockNames[v.status] || v.status) + ' · ' + esc(amount(v.tradeAmount,v.currency)) + '</small></li>').join("") + '</ol></details>';
-  }
-  function table() {
-    const lots = data.lots.filter(linked);
-    if (!lots.length) return '<p class="flow-empty">暫無匹配貨源。可匯入新群聊，再為這宗詢價巡查。</p>';
-    return '<table class="flow-table"><caption class="sr-only">這宗詢價的候選貨源</caption><thead><tr><th scope="col">報客</th><th scope="col">款式及來源</th><th scope="col">貨況</th><th scope="col">同行報價</th><th scope="col">確認客價</th><th scope="col">操作</th></tr></thead><tbody>' +
-      lots.map(l => {
-        const raw = data.messages.filter(m => l.sourceIds.includes(m.id));
-        const source = raw.slice().sort((a,b) => Date.parse(a.time)-Date.parse(b.time))[0];
-        const history = lotHistory(l);
-        const label = [l.product, l.stockRef].filter(Boolean).join(" · ");
-        return '<tr><td data-label="報客"><input type="checkbox" class="flow-select" data-lot="' + esc(l.id) + '" aria-label="選擇' + esc(label) + '"' + (eligible(l) ? "" : " disabled") + (selected.has(l.id) ? " checked" : "") + '></td>' +
-          '<td data-label="款式及來源"><strong>' + esc(label) + '</strong><small>' + esc(source ? source.group + " · " + source.author : "待核來源") + '</small>' + sourceButton(l) + history + '</td>' +
-          '<td data-label="貨況">' + status(l.status,stockNames) + ((l.duplicateOf || l.suspectedDuplicateOf) ? '<small>' + (l.duplicateOf ? "店員已確認同貨" : "疑似同貨，待核實") + '</small>' : "") + '<small>最近核貨：' + esc(when(l.verifiedAt || l.history?.filter(v => v.reason?.startsWith("店員核貨")).at(-1)?.at)) + '</small></td>' +
-          '<td data-label="同行報價">' + esc(amount(l.tradeAmount,l.currency)) + '<small>' + esc(priceNames[l.priceType] || "待確認") + '</small><small>原報價：' + esc(when(source?.time)) + '</small></td>' +
-          '<td data-label="確認客價">' + esc(l.pricedCaseId === activeId ? amount(l.clientAmount,l.currency) : "待確認") + '</td>' +
-          '<td data-label="操作">' + button("核貨","verify","secondary",'data-id="' + esc(l.id) + '" aria-label="核貨 ' + esc(label) + '"') + '</td></tr>';
-      }).join("") + '</tbody></table>';
-  }
-  function reportPanel() {
-    const c = active();
-    const reports = data.reports.filter(r => r.caseId === c.id).slice().sort((a,b) => String(b.sentAt).localeCompare(String(a.sentAt)));
-    return '<div class="flow-heading"><h3>客戶報價</h3><span class="flow-muted">收件人 · ' + esc(c.customer) + '</span></div>' +
-      '<p class="flow-muted">' + (selected.size ? '已選 ' + selected.size + ' 件已核貨源。' : '請在上方選擇已核實、可約看及已確認客價的貨源。') + '</p>' +
-      '<div class="flow-actions">' + button("預覽報價","preview","secondary",selected.size ? "" : "disabled") + button("用 Pi 整理報價","ai","secondary",selected.size ? "" : "disabled") + '</div>' +
-      (draft ? '<div class="flow-draft"><h4>發送前核對 · ' + esc(c.customer) + '</h4><p class="report-text">' + esc(draft.text) + '</p>' + button("確認投遞模擬收件箱","send","primary") + '</div>' : "") +
-      '<details class="flow-mailbox"><summary>模擬客戶收件箱（' + reports.length + '）</summary>' +
-      (reports.length ? reports.map(r => '<article><small>' + esc(when(r.sentAt)) + (r.legacy ? " · 歷史報告" : "") + '</small><p class="report-text">' + esc(r.text) + '</p></article>').join("") : '<p class="flow-muted">這宗詢價暫未投遞報價。</p>') + '</details>';
-  }
   function caseDetail(c) {
     const appointment = c.appointment ? when(c.appointment) : "";
-    const stock = limited() ? "" :
-      '<section class="flow-section"><div class="flow-heading"><h3>貨源核對</h3>' + button("用 Pi 巡查群聊","scan","primary",c.status === "closed" ? "disabled" : "") +
-      '</div>' + table() + '</section><section id="flowReport" class="flow-section">' + reportPanel() + '</section>';
+    const report = !limited() && c.autoInquiry;
+    const internal = report ? '<section class="flow-section"><div class="flow-heading"><h3>AI 詢價內部報告</h3>' +
+      button("查看詢價及回覆","auto-chat","secondary") + '</div><small>模擬 WhatsApp · ' + esc(when(report.time)) +
+      '</small><p>客戶需求：' + esc(c.request) + '</p><ul>' + report.lines.map(line=>'<li>'+esc(line)+'</li>').join("") +
+      '</ul><p>' + esc(report.conclusion) + '</p></section>' : "";
     return '<div class="flow-case-overview"><div class="flow-heading"><div><p class="flow-muted">' + esc(c.customer) + ' · 負責人 ' + esc(c.owner || "待分配") +
       '</p><h2>' + esc(c.product) + '</h2></div>' + status(c.status,caseNames) + '</div>' + caseBadges(c) +
       '<div class="flow-actions">' + button("詢價摘要","request","secondary") + button("編輯標籤及跟進","follow","secondary") + '</div>' +
       summary([["登記來源",sourceNames[c.source]],["必要條件",c.required],["客戶偏好",c.preferences],...(appointment ? [["約看時間（香港）",appointment]] : [])]) +
-      (c.notice ? '<p class="flow-notice">' + esc(c.notice) + '</p>' : "") + '</div>' + stock;
+      (c.notice ? '<p class="flow-notice">' + esc(c.notice) + '</p>' : "") + '</div>' + internal;
   }
   function classifyFields(c) {
     return '<div class="flow-classify-fields">' + field("業務標籤","category",c?.category || "inquiry",{choices:categoryNames}) +
@@ -160,8 +109,6 @@ export function setupQuoteDesk(api, {session, owner}) {
     const visible = visibleCases();
     if (!visible.some(c => c.id === activeId)) {
       activeId = visible[0]?.id || "";
-      selected.clear();
-      draft = null;
     }
     showNote("");
     render();
@@ -181,7 +128,7 @@ export function setupQuoteDesk(api, {session, owner}) {
       button("下一頁","next-cases","secondary",casePage + 1 < pages ? "" : "disabled") + '</nav>' : "";
     const owners = [...new Set(data.cases.map(c => c.owner).filter(Boolean))];
     root.innerHTML = '<div class="flow-shell"><div class="flow-toolbar"><h2>詢價案件</h2>' +
-      (limited() ? "" : button("匯入群聊","import","secondary")) + '</div>' +
+      (limited() ? "" : ('<div class="flow-actions"><select id="autoScenario" aria-label="自動詢價演示款式"><option value="gold">金棕 Lindy 26 · 比價</option><option value="grey">大象灰 Lindy 26 · 缺貨</option></select>' + button("演示 AI 自動詢價","auto-demo","primary") + button("匯入群聊","import","secondary") + '</div>')) + '</div>' +
       '<p class="flow-feedback' + (noteError ? " is-error" : "") + '" role="' + (noteError ? "alert" : "status") + '">' + esc(note) + '</p>' +
       priorityFilter() + '<div class="flow-layout"><aside class="flow-queue"><div class="flow-heading"><h3>案件列表</h3><span>' + cases.length + ' 宗</span></div>' +
       '<div class="flow-queue-filters">' + filterField("category","業務標籤",categoryNames) + filterField("status","跟進進度",caseNames) +
@@ -193,10 +140,9 @@ export function setupQuoteDesk(api, {session, owner}) {
       '</div>' + pager + '</aside><article class="flow-main">' + (c ? caseDetail(c) : '<p class="flow-empty">' +
       (data.cases.length ? '這個篩選沒有符合的詢價。' : '尚未有詢價案件，可手動登記。') + '</p>') + '</article></div></div>';
   }
-  function startDialog(action, id) {
+  function startDialog(action) {
     if (dialog.open) return;
     dialogTask = action;
-    dialogLot = null;
     const c = active();
     let title, contents;
     if (action === "case") {
@@ -216,32 +162,8 @@ export function setupQuoteDesk(api, {session, owner}) {
       contents = classifyFields(c) + field("負責人","owner",c.owner,{required:true,attrs:owner ? "" : "readonly"}) +
         field("進度","status",c.status,{choices:states}) +
         field("約看時間（香港）","appointment",dateInput(c.appointment),{type:"datetime-local"});
-    } else {
-      const lot = data.lots.find(item => item.id === id);
-      if (!lot || !linked(lot)) return;
-      dialogLot = {id: lot.id, revision:lot.revision};
-      title = "核實貨況及客價";
-      const same = Object.fromEntries(data.lots.filter(item => item.id !== lot.id && !item.duplicateOf).map(item =>
-        [item.id, [item.product,item.stockRef,data.messages.find(m => item.sourceIds.includes(m.id))?.group].filter(Boolean).join(" · ")]));
-      contents = '<p class="flow-muted">報價給 ' + esc(c.customer) + ' · ' + esc(c.product) + '</p>' +
-        sourceButton(lot,true) +
-        '<fieldset class="flow-fieldset"><legend>內部核貨及採購條款</legend>' +
-        field("貨品款式","product",lot.product,{required:true}) +
-        field("貨況","status",lot.status,{choices:stockNames}) +
-        field("報價幣種","currency",lot.currency || "",{attrs:'placeholder="HKD" maxlength="3" pattern="[A-Za-z]{3}"'}) +
-        field("群內價格性質","priceType",lot.priceType || "unknown",{choices:priceNames}) +
-        field("群內報價","tradeAmount",lot.tradeAmount,{type:"number",attrs:'min="0.01" step="0.01"'}) +
-        field("內部核貨備註","evidence",lot.evidence,{multi:true}) +
-        field("同貨參照","duplicateOf",lot.duplicateOf || lot.suspectedDuplicateOf || "",{choices:{"":"獨立貨源",...same}}) +
-        '<label class="flow-duplicate"><input type="checkbox" name="duplicateConfirmed"' + (lot.duplicateOf ? ' checked' : '') + '> 店員已核實為同一件貨</label></fieldset>' +
-        '<fieldset class="flow-fieldset"><legend>客戶可見的報價資料</legend>' +
-        field("確認給此客戶的售價","clientAmount",lot.pricedCaseId === activeId ? lot.clientAmount : "",{type:"number",attrs:'min="0.01" step="0.01"'}) +
-        field("成色、配件及瑕疵","condition",lot.condition,{multi:true}) +
-        field("成色依據","verificationSource",lot.verificationSource || "peer",{choices:{peer:"同行描述",store:"門店核實"}}) +
-        field("實拍及待補相片","photoNotes",lot.photoNotes,{multi:true}) +
-        field("可約看日期及安排","availability",lot.availability,{attrs:'placeholder="請用具體日期及時間"'}) + '</fieldset>';
     }
-    const submitName = {case:"建立詢價",import:"匯入群聊",verify:"儲存核貨結果",follow:"儲存跟進"}[action];
+    const submitName = {case:"建立詢價",import:"匯入群聊",follow:"儲存跟進"}[action];
     dialog.innerHTML = '<form class="flow-form"><div class="flow-heading"><h2 id="flowDialogTitle">' + esc(title) + '</h2>' + button("關閉","cancel","secondary") + '</div>' +
       contents + '<p class="flow-dialog-error" role="alert"></p><div class="flow-actions"><button type="submit" class="button primary">' + submitName + '</button></div></form>';
     syncFields();
@@ -252,12 +174,6 @@ export function setupQuoteDesk(api, {session, owner}) {
     if (!form) return;
     const get = n => form.elements.namedItem(n);
     if (dialogTask === "follow") get("appointment").required = get("status").value === "booked";
-    if (dialogTask === "verify") {
-      get("duplicateConfirmed").disabled = !get("duplicateOf").value;
-      if (get("duplicateConfirmed").disabled) get("duplicateConfirmed").checked = false;
-      const available = get("status").value === "available" && !get("duplicateOf").value;
-      for (const n of ["currency","tradeAmount","clientAmount","condition","availability"]) get(n).required = available;
-    }
   }
 
   async function run(message, work, inDialog = false) {
@@ -282,7 +198,6 @@ export function setupQuoteDesk(api, {session, owner}) {
         } catch { /* Leave the entered fields available while the server is offline. */ }
       }
       if (!inDialog) {
-        draft = null;
         try { await fetchState(); } catch { /* Preserve the operation error for retry. */ }
         render();
       }
@@ -295,19 +210,29 @@ export function setupQuoteDesk(api, {session, owner}) {
     const el = e.target.closest("[data-action]");
     if (!el || busy) return;
     const {action,id} = el.dataset;
-    if (action === "priority") {
+    if (action === "auto-demo") {
+      const scenario = root.querySelector("#autoScenario").value;
+      run("正在模擬詢價及整理同行回覆…",async () => {
+        const result = await api("/flow/auto-demo",{scenario});
+        for (const key of Object.keys(filters)) filters[key] = "";
+        activeId = result.caseId;
+        await fetchState();
+        casePage = Math.floor(visibleCases().findIndex(c=>c.id===activeId)/casesPerPage);
+        showNote(result.reused ? "已開啟此場景的演示報告。" : active().notice);
+        render();
+        root.closest("#quoteDesk").classList.add("staff-case-open");
+        root.querySelector("#autoScenario").value = scenario;
+        root.querySelector('[data-action="auto-chat"]').scrollIntoView({block:"nearest"});
+      });
+    } else if (action === "auto-chat") {
+      const id = active().autoInquiry.sourceIds[0];
+      const group = data.messages.find(m=>m.id===id)?.group || "同行詢價";
+      openPatrolMessageChat({title:group,channel:"WhatsApp",
+        load:() => api("/chats?messageId=" + encodeURIComponent(id))},el);
+    } else if (action === "priority") {
       filters.priority = el.dataset.priority;
       filterChanged();
       root.querySelector('.flow-priority-filters [aria-pressed="true"]')?.focus({preventScroll:true});
-    } else if (action === "source-summary") {
-      const lot = data.lots.find(item => item.id === id);
-      if (!lot) return;
-      const raw = data.messages.filter(m => lot.sourceIds.includes(m.id)).sort((a,b) => Date.parse(b.time)-Date.parse(a.time));
-      openMessageSummary({title:lot.product, subtitle:"貨源摘要", messages:raw.slice(0,3).map(m => ({author:m.author,text:m.text,time:m.time})),
-        facts:[["群組",raw[0]?.group || "待核來源"],["貨況",stockNames[lot.status]]],openFull:() => openSourceChat(lot.sourceIds,el)},el);
-    } else if (action === "chat") {
-      const lot = data.lots.find(item => item.id === id);
-      if (lot) openSourceChat(lot.sourceIds,el);
     } else if (action === "prev-cases" || action === "next-cases") {
       casePage += action === "next-cases" ? 1 : -1;
       render();
@@ -332,39 +257,11 @@ export function setupQuoteDesk(api, {session, owner}) {
     } else if (action === "switch") {
       if (id === activeId) return;
       activeId = id;
-      selected.clear();
-      draft = null;
       showNote("");
       render();
       root.querySelector('[aria-current="true"]')?.focus({preventScroll:true});
-    } else if (["case","import","verify","follow"].includes(action)) {
-      startDialog(action, id);
-    } else if (action === "scan") {
-      run("Pi 正在核對客戶要求與群聊記錄…", async () => {
-        const result = await api("/flow/scan",{caseId:activeId});
-        draft = null;
-        await fetchState();
-        showNote("巡查完成。匹配 " + (result.matched ?? 0) + " 件，新增 " + (result.added ?? 0) + " 件，更新 " + (result.updated ?? 0) + " 件。");
-        render();
-      });
-    } else if (action === "preview" || action === "ai") {
-      run(action === "ai" ? "Pi 正在整理對客報價…" : "正在準備客戶報價…", async () => {
-        const lots = [...selected].map(([id,revision]) => ({id,revision}));
-        const result = await api("/flow/preview",{caseId:activeId,lots,ai:action === "ai"});
-        draft = result.draft;
-        showNote("報價草稿已備妥，請核對收件人及內容。");
-        render();
-        root.querySelector(".flow-draft")?.scrollIntoView({block:"nearest"});
-      });
-    } else if (action === "send" && draft) {
-      run("正在投遞模擬客戶收件箱…", async () => {
-        const {added} = await api("/flow/send",{caseId:activeId,draftId:draft.id});
-        selected.clear();
-        draft = null;
-        await fetchState();
-        showNote(added === false ? "這份報價已在模擬收件箱內。" : "已投遞至" + active().customer + "的模擬收件箱。");
-        render();
-      });
+    } else if (["case","import","follow"].includes(action)) {
+      startDialog(action);
     }
   });
   root.addEventListener("change", e => {
@@ -375,25 +272,12 @@ export function setupQuoteDesk(api, {session, owner}) {
         filterChanged();
         root.querySelector('[name="filter-' + filter + '"]')?.focus({preventScroll:true});
       }
-      return;
     }
-    if (!e.target.matches("[data-lot]")) return;
-    const lot = data.lots.find(l => l.id === e.target.dataset.lot);
-    if (!lot || !eligible(lot)) return;
-    if (e.target.checked) selected.set(lot.id,lot.revision);
-    else selected.delete(lot.id);
-    draft = null;
-    showNote("");
-    root.querySelector("#flowReport").innerHTML = reportPanel();
   });
   dialog.addEventListener("cancel",e => { if (busy) e.preventDefault(); });
   dialog.addEventListener("click",e => {
     const el = e.target.closest("[data-action]");
     if (!el || busy) return;
-    if (el.dataset.action === "chat" && dialogLot) {
-      const lot = data.lots.find(item => item.id === dialogLot.id);
-      if (lot) openSourceChat(lot.sourceIds,el);
-    }
     if (el.dataset.action === "cancel") dialog.close();
     if (el.dataset.action === "sample") {
       const fields = dialog.querySelector("form").elements;
@@ -419,21 +303,16 @@ export function setupQuoteDesk(api, {session, owner}) {
     const task = dialogTask;
     if (task === "import") payload = {group:values.group,text:values.text};
     if (task === "follow") payload = {...values,caseId:activeId,revision:active().revision,appointment:values.appointment ? values.appointment + ":00+08:00" : ""};
-    if (task === "verify") payload = {...values,caseId:activeId,lotId:dialogLot.id,revision:dialogLot.revision,
-      duplicateConfirmed:values.duplicateConfirmed === "on",currency:values.currency.trim().toUpperCase(),tradeAmount:values.tradeAmount ? Number(values.tradeAmount) : null,
-      clientAmount:values.clientAmount ? Number(values.clientAmount) : null};
     run("正在儲存…",async () => {
       const result = await api("/flow/" + task,payload);
       if (task === "case") activeId = result.case.id;
       if (task === "case" || task === "follow") {
         for (const key of Object.keys(filters)) if (filters[key] && filters[key] !== result.case[key]) filters[key] = "";
       }
-      draft = null;
-      selected.clear();
       dialog.close();
       await fetchState();
       if (task === "case" || task === "follow") casePage = Math.max(0, Math.floor(visibleCases().findIndex(c => c.id === activeId) / casesPerPage));
-      showNote(({case:"新詢價已建立。",import:"已匯入 " + (result.added ?? 0) + " 則新訊息，略過 " + (result.duplicates ?? 0) + " 則重複。可為客戶巡查群聊。",verify:"核貨結果已儲存。",follow:"跟進進度已更新。"})[task]);
+      showNote(({case:"新詢價已建立。",import:"已匯入 " + (result.added ?? 0) + " 則新訊息，略過 " + (result.duplicates ?? 0) + " 則重複。",follow:"跟進進度已更新。"})[task]);
       render();
       if (task === "case" && document.documentElement.classList.contains("staff-phone")) root.closest("#quoteDesk").classList.add("staff-case-open");
     },true);

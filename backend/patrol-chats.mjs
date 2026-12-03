@@ -13,15 +13,14 @@ function chatMessage(record) {
   }
   return {
     id: record.id, author: record.author || (outgoing === true ? "門市" : outgoing === false ? record.contact : "發言人未註明"),
-    time: record.occurredAt, text: record.content, outgoing, sourceIds: [...sourceIds],
+    ...(record.kind === "found" ? {saved:true} : {}), time: record.occurredAt, text: record.content, outgoing, sourceIds: [...sourceIds],
   };
 }
 
 function contactIdentity(record) {
   if (record.channel === "whatsapp" && record.source === "WhatsApp 官方回調") {
     // Incoming notifications can carry a profile name which is absent from sent echoes.
-    const phone = /(?:^| · )(\+?\d{6,16})$/.exec(record.contact);
-    if (phone) return phone[1];
+    return record.contactId || record.contact.split(" · ").at(-1);
   }
   return record.contact;
 }
@@ -68,7 +67,8 @@ export function patrolChats(records) {
     for (const id of message.sourceIds) bySource.set(id, message);
   }
   for (const {originId, id} of records) {
-    if (originId) bySource.get(originId)?.sourceIds.push(id);
+    const original = originId && bySource.get(originId);
+    if (original) { original.saved = true; original.sourceIds.push(id); }
   }
   const threads = [...byThread.values()];
   for (const thread of threads) thread.messages.sort((a,b) => Date.parse(a.time) - Date.parse(b.time));

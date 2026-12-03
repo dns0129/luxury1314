@@ -22,6 +22,7 @@
           <a href="/admin/products/" data-area="products" class="nav-item" aria-label="商品管理"><span class="nav-icon" aria-hidden="true">▦</span>商品管理</a>
           <a href="/admin/requests/" hidden data-area="requests" class="nav-item" aria-label="門市交班"><span class="nav-icon" aria-hidden="true">⇄</span>門市交班</a>
           <a href="/admin/patrol/" data-area="patrol" class="nav-item" aria-label="訊息巡查員"><span class="nav-icon" aria-hidden="true">◎</span>訊息巡查員</a>
+          <a href="/admin/chat-simulator/" data-area="chat-simulator" class="nav-item"><span class="nav-icon" aria-hidden="true">◌</span>模擬聊天</a>
           <button data-view="studio" class="nav-item">
             <span class="nav-icon" aria-hidden="true">✧</span>AI 調試室
           </button>
@@ -56,7 +57,7 @@
     stylesheet.href = new URL("mobile/mobile.css", shellUrl);
     document.head.append(stylesheet);
   }
-  if (phone || area === "products" || area === "patrol") {
+  if (phone || ["products", "patrol", "chat-simulator"].includes(area)) {
     window.staffSignIn = () => {
       const url = new URL(phone ? "mobile/" : "./", shellUrl);
       url.searchParams.set("next", location.pathname + location.search + location.hash);
@@ -91,6 +92,7 @@
       .catch(() => null);
   }
   if (preview) {
+    sidebar.querySelector('[data-area="chat-simulator"]').remove();
     sidebar.querySelector(".owner").remove();
     sidebar.querySelector(".side-service").remove();
     for (const actions of document.querySelectorAll(".page-heading .heading-actions")) {

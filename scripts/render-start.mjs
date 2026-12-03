@@ -2,9 +2,6 @@ import { createHash, randomBytes, randomUUID, scryptSync } from "node:crypto";
 import { access, link, mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { isDeepStrictEqual } from "node:util";
-import { initialFlow } from "../backend/patrol-flow.mjs";
-import { demoRecords } from "../backend/patrol.mjs";
 import { gunzipSync } from "node:zlib";
 
 const dir = process.env.DATA_DIR;
@@ -76,7 +73,7 @@ async function initializeDemo() {
 }
 
 // The first Render snapshot used different internal IDs for the same demo items.
-// Match receipts by their original content and keep existing live URLs and edits.
+// Match original receipt content and restore the reference storefront image URLs.
 async function migrateDatabase(name, migrate) {
   const reference = path.join(dir, "." + randomUUID() + ".sqlite");
   await writeFile(reference, gunzipSync(await seed(name + ".gz")), { mode: 0o600 });
@@ -85,7 +82,7 @@ async function migrateDatabase(name, migrate) {
     db.exec("PRAGMA busy_timeout=5000; PRAGMA foreign_keys=ON");
     db.prepare("ATTACH DATABASE ? AS fixture").run(reference);
     db.exec("BEGIN IMMEDIATE");
-    migrate(db);
+    await migrate(db);
     db.exec("COMMIT");
   } finally {
     db.close();
@@ -93,7 +90,7 @@ async function migrateDatabase(name, migrate) {
   }
 }
 
-function updateInventory(db) {
+async function updateInventory(db) {
   const vision = "DEMO-VISION-01";
   if (!db.prepare("SELECT 1 FROM inventory WHERE sku=?").get(vision)) {
     for (const table of ["inventory", "intake_requests", "intake_media"]) {
@@ -113,45 +110,35 @@ function updateInventory(db) {
     AND NOT EXISTS (SELECT 1 FROM intake_auto_queue WHERE attachment_id=?)`);
   for (const r of rows) update.run(r.status,r.revision,r.entries,r.ai_entries,r.started_at,
     r.confirmed_by,r.confirmed_at,r.id,r.id);
-}
 
-function mergeRecords(current, baseline, desired) {
-  const records = new Map(current.map(row => [row.id, row]));
-  const defaults = new Map(baseline.map(row => [row.id, row]));
-  for (const row of desired) {
-    if (!records.has(row.id) || isDeepStrictEqual(records.get(row.id), defaults.get(row.id))) {
-      records.set(row.id, row);
+  // Only remap IDs shipped in the original release. Preserve changed metadata,
+  // receipts, extra photos, and the live ordering of product photos.
+  const legacyIds = new Set(JSON.parse(await seed("legacy-inventory-media.json")));
+  const media = db.prepare(`SELECT old.id AS oldId, src.id AS newId, old.sku, old.kind
+    FROM intake_media old JOIN fixture.intake_media src ON old.sku=src.sku
+      AND old.kind=src.kind AND old.name=src.name AND old.request_id=src.request_id AND old.hash=src.hash
+    WHERE old.id!=src.id AND NOT EXISTS(SELECT 1 FROM intake_media live WHERE live.id=src.id)`).all();
+  db.exec("PRAGMA defer_foreign_keys=ON");
+  for (const {oldId,newId,sku,kind} of media) {
+    if (!legacyIds.has(oldId)) continue;
+    db.prepare("UPDATE intake_media SET id=? WHERE id=?").run(newId,oldId);
+    db.prepare("UPDATE intake_finance SET attachment_id=? WHERE attachment_id=?").run(newId,oldId);
+    db.prepare("UPDATE intake_auto_queue SET attachment_id=? WHERE attachment_id=?").run(newId,oldId);
+    if (kind === "product") {
+      const {record} = db.prepare("SELECT record FROM inventory WHERE sku=?").get(sku);
+      const item = JSON.parse(record);
+      if (item.photoIds?.includes(oldId)) {
+        item.photoIds = item.photoIds.map(id => id === oldId ? newId : id);
+        db.prepare("UPDATE inventory SET record=? WHERE sku=?").run(JSON.stringify(item),sku);
+      }
     }
   }
-  return [...records.values()];
 }
 
 async function migrateInitializedDemo() {
   const marker = path.join(dir, ".demo-seed-v3");
   if (await exists(marker)) return;
   await migrateDatabase("products-demo.sqlite", updateInventory);
-  await migrateDatabase("service-cases-demo.sqlite", db => {
-    db.exec(`INSERT INTO service_cases SELECT * FROM fixture.service_cases src
-      WHERE src.request_id='demo-e2e-birkin-01' AND NOT EXISTS
-      (SELECT 1 FROM service_cases live WHERE live.id=src.id OR live.request_id=src.request_id)`);
-  });
-  const inboxFile = path.join(dir, "patrol-demo.json");
-  const inbox = JSON.parse(await readFile(inboxFile));
-  const merged = mergeRecords(inbox, demoRecords, JSON.parse(await seed("patrol-demo.json")));
-  if (!isDeepStrictEqual(inbox, merged)) await install(inboxFile, JSON.stringify(merged), true);
-
-  const flowFile = path.join(dir, "patrol-flow-demo.json");
-  const flow = JSON.parse(await readFile(flowFile));
-  const baseline = initialFlow();
-  const desired = JSON.parse(await seed("patrol-flow-demo.json"));
-  const updated = { ...flow };
-  for (const key of ["cases", "lots", "messages", "reports", "drafts"]) {
-    updated[key] = mergeRecords(flow[key], baseline[key], desired[key]);
-  }
-  if (!isDeepStrictEqual(flow, updated)) {
-    updated.version = Math.max(flow.version + 1, desired.version);
-    await install(flowFile, JSON.stringify(updated), true);
-  }
   await install(marker, "3\n");
 }
 

@@ -18,7 +18,7 @@ async function buildDirectory(relative = "") {
   for (const entry of entries) {
     if (entry.name.startsWith(".")) continue;
     const name = path.join(relative, entry.name);
-    if (name === "admin/requests") continue;
+    if (name === "admin/requests" || name === "admin/chat-simulator") continue;
     const source = path.join(root, "public", name);
     const target = path.join(out, name);
     if (entry.isDirectory()) {

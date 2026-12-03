@@ -1,3 +1,4 @@
+import {runAutoInquiryDemo} from "./patrol-auto-demo.mjs";
 import { detectCustomerInquiry } from "./customer-inquiry.mjs";
 import { dailyTrend } from "./dashboard-trends.mjs";
 import fs from "node:fs/promises";
@@ -61,7 +62,7 @@ async function loadPatrolRecords() {
     records = addPatrolRecords(merged, extra.map(m => ({
       id:m.id, externalId:m.id, contact:m.group, author:m.author, content:m.text,
       title:[...m.text].slice(0,60).join(""), occurredAt:new Date(m.time).toISOString(),
-      channel:"whatsapp", sourceType:"private_message", isPeer:true, demo:true, kind:"incoming", source:"巡查群聊匯入",
+      channel:"whatsapp", sourceType:"private_message", isPeer:true, demo:true, kind:m.demoDirection || "incoming", source:m.demoDirection ? "WhatsApp 模擬對話" : "巡查群聊匯入",
     }))).items;
   }
   return records.filter(item => item.sourceType === "private_message" && (item.channel === "whatsapp" || item.isPeer === true));
@@ -83,10 +84,11 @@ async function readPatrolFlow() {
   if (imports.length) importMessages(state,imports);
   return state;
 }
-function changePatrolFlow(change) {
+function changePatrolFlow(change, shouldSave = () => true) {
   return serialized(async () => {
     const state = await readPatrolFlow();
     const result = change(state);
+    if (!shouldSave(result)) return result;
     state.version++;
     await atomicWrite(flowFile,state);
     return result;
@@ -135,7 +137,9 @@ async function handlePatrolFlow(req,res,action,user) {
     return json(res,403,{error:"請在本機演示工作台使用 Pi 訂閱。"});
   try {
     let result;
-    if (action === "/import") {
+    if (action === "/auto-demo") {
+      result = await changePatrolFlow(state => runAutoInquiryDemo(state,body,user.username),result => !result.reused);
+    } else if (action === "/import") {
       const {parseGroupImport} = await import("./patrol-discovery.mjs");
       const messages = await parseGroupImport(body);
       result = await changePatrolFlow(state => importMessages(state,messages));

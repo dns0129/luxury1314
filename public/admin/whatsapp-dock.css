@@ -1,0 +1,13 @@
+.wa-dock { display: none; }
+[data-channel=whatsapp] .wa-dock {
+  display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 12px 4px 10px;
+  background: #f5f6f6; border-right: 1px solid #dedfdf; color: #414846; overflow: auto;
+}
+.wa-dock button { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 10px; color: inherit; }
+.wa-dock button:hover { background: #e9edeb; }
+.wa-dock button[aria-pressed=true] { background: #dcebe4; color: #08794e; }
+.wa-dock svg { width: 22px; height: 22px; stroke: currentColor; stroke-width: 1.7; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.wa-divider { width: 25px; height: 1px; background: #d8ddda; margin: 6px 0; flex: none; }
+.wa-dock [data-wa-view="設定"] { margin-top: auto; }
+.wa-profile img { width: 28px; height: 28px; object-fit: cover; border-radius: 50%; }
+@media (max-width: 767px) { [data-channel=whatsapp] .wa-dock { display: none; } }

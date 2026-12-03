@@ -36,7 +36,7 @@ function messageRecord(message, contacts, outgoing) {
   const name = person?.profile?.name || person?.profile?.username;
   const label = typeof name === "string" && name.trim() ? name.trim() : "";
   const shownId = typeof phone === "string" && phone ? phone : identity;
-  const contact = label ? (label + " · " + shownId).slice(0, 240) : shownId;
+  const contact = label ? label.slice(0, Math.max(0,237 - shownId.length)) + " · " + shownId : shownId;
   let content;
   if (message.type === "text") content = message.text?.body;
   if (["image", "video", "document"].includes(message.type)) content = message[message.type]?.caption;
@@ -46,7 +46,7 @@ function messageRecord(message, contacts, outgoing) {
   return {
     channel: "whatsapp", kind: outgoing ? "outgoing" : "incoming",
     sourceType: "private_message", isPeer: false, contact,
-    externalId: message.id,
+    contactId: shownId, externalId: message.id,
     title: Array.from(content.trim().replace(/\s+/g, " ")).slice(0, 70).join(""),
     content, occurredAt: new Date(Number(message.timestamp) * 1000).toISOString(),
   };

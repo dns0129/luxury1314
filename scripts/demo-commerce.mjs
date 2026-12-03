@@ -13,12 +13,12 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 const dataDir = path.join(root, "output", "demo_account");
 const reportDir = path.join(root, "output", "demo_account-report");
 const families = [
-  ["Hermès", "Birkin 25", "Togo 小牛皮", "birkin25.jpg", 98000],
-  ["Chanel", "22P Clutch with Chain", "珍珠鏈條", "chanel-1.jpg", 14800],
-  ["Hermès", "Mini Evelyne", "編織肩帶", "evelyne-1.jpg", 21800],
-  ["Hermès", "Kelly 28", "Epsom 小牛皮", "kelly-3.jpg", 88800],
+  ["Hermès", "Birkin 25", "Togo 小牛皮", 98000],
+  ["Chanel", "22P Clutch with Chain", "珍珠鏈條", 14800],
+  ["Hermès", "Mini Evelyne", "編織肩帶", 21800],
+  ["Hermès", "Kelly 28", "Epsom 小牛皮", 88800],
 ];
-const productCount = 120, intakeCount = 36, caseCount = 192;
+const productCount = 30, caseCount = 192;
 const aiReceiptCount = 4;
 const staff = ["demo_morning", "demo_evening"];
 const owner = "demo_account";
@@ -33,12 +33,12 @@ const skuFor = n => "DEMO-" + String(n).padStart(4, "0");
 const familyFor = n => families[(n - 1) % families.length];
 
 function productFor(n) {
-  const [brand, name, style, photo, basePrice] = familyFor(n);
+  const [brand, name, style, basePrice] = familyFor(n);
   const batch = Math.floor((n - 1) / families.length);
   const status = n <= 4 ? "在售" : ["在售","在售","預留","在售","已售","待核實","待整理"][n % 7];
   return {
-    sku:skuFor(n), brand, name, status, image:"/img/" + photo, published:status !== "待整理" && n % 13 !== 0,
-    details:style + " · 模擬貨品（參考相片）",
+    sku:skuFor(n), brand, name, status, image:"", published:status !== "待整理" && n % 13 !== 0,
+    details:style + " · 模擬貨品（AI 示意圖）",
     price:"HK$" + (basePrice + batch * 280).toLocaleString("en-US"),
     condition:["95%","98%","90%","99%"][(batch + n) % 4],
     accessories:["防塵袋及原盒","防塵袋、肩帶及單據","原裝配件齊全"][(batch + n) % 3],
@@ -89,21 +89,16 @@ function requestUuid(n) {
 }
 
 async function stock(inventory) {
-  const receipts = range(intakeCount).map(receiptFor);
-  const pictures = new Map(await Promise.all(families.map(async ([,,,name]) =>
-    [name, await readFile(path.join(root, "public/img", name))])));
+  const receipts = range(productCount).map(receiptFor);
+  const pictures = new Map(await Promise.all(receipts.map(async ({sku}) =>
+    [sku, await readFile(path.join(root, "public", "img", "demo-bags", sku + ".jpg"))])));
   const missing = receipts.filter(row => !inventory.get(row.sku));
   const receiptImages = renderReceipts(missing);
   for (const n of range(productCount)) {
     const item = productFor(n);
     if (inventory.get(item.sku)) continue;
-    if (n > intakeCount) {
-      inventory.save(item, true);
-      continue;
-    }
-    const name = familyFor(n)[3];
     const attachments = [
-      {kind:"product", name, data:"data:image/jpeg;base64," + pictures.get(name).toString("base64")},
+      {kind:"product", name:item.sku + ".jpg", data:"data:image/jpeg;base64," + pictures.get(item.sku).toString("base64")},
       {kind:"invoice", name:item.sku + "-demo-receipt.png", data:receiptImages[item.sku]},
     ];
     inventory.createIntake({...item, attachments, requestId:requestUuid(n), extractFinance:false});
@@ -180,7 +175,16 @@ function frequencies(values) {
 
 async function seedCases(inventory, pictures) {
   const products = range(productCount).map(n => inventory.get(skuFor(n)));
-  const available = range(productCount).map(productFor).filter(p => p.published && ["在售","預留"].includes(p.status));
+  // These request IDs were issued against a fixed sequence of 120 sample products.
+  // Preserve each original assignment if possible, otherwise use a bookable bag of the same family.
+  const original = range(120).map(productFor).filter(p => p.published && ["在售","預留"].includes(p.status));
+  const retained = original.filter(p => p.sku <= skuFor(productCount));
+  const available = original.map(p => {
+    const n = Number(p.sku.slice(5));
+    if (n <= productCount) return p;
+    const candidates = retained.filter(item => item.name === p.name);
+    return candidates[Math.floor((n - productCount - 1) / families.length) % candidates.length];
+  });
   const bySku = new Map(products.map(p => [p.sku,p]));
   const cases = createCaseService({dataDir, demo:true, loadProducts:() => inventory.list()});
   const anchor = await anchorDate();
@@ -201,8 +205,7 @@ async function seedCases(inventory, pictures) {
       const revision = item.revision;
       let image;
       if (patch.action === "complete" && item.kind === "photo") {
-        const n = Number(item.sku.slice(5));
-        image = "data:image/jpeg;base64," + pictures.get(familyFor(n)[3]).toString("base64");
+        image = "data:image/jpeg;base64," + pictures.get(item.sku).toString("base64");
       }
       ({item} = await cases.adminUpdate(item.id, {...patch, revision, image}, actor));
     }
@@ -245,9 +248,9 @@ async function main() {
     assert.equal(catalog.length, products.filter(p => p.published).length);
     const summary = {
       recordedAt:new Date().toISOString(), products:products.length, publicDemoProducts:catalog.length,
-      productStatus:frequencies(products.map(p => p.status)), intakes:intakeCount,
-      intakeProductPhotos:intakeCount, privateReceipts:intakeCount,
-      manuallyConfirmedReceipts:intakeCount - aiReceiptCount,
+      productStatus:frequencies(products.map(p => p.status)), intakes:productCount,
+      intakeProductPhotos:productCount, privateReceipts:productCount,
+      manuallyConfirmedReceipts:productCount - aiReceiptCount,
       manuallyConfirmedByType:totals, reservedForAI:privateSample.map(r => r.sku), cases,
       sampleProduct:products[0].sku, catalogScope:"Only generated DEMO-* SKUs; excludes built-in sample products.",
     };

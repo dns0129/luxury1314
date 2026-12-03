@@ -180,7 +180,7 @@ async function serveStatic(req, res) {
     res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" });
     return res.end("門市交班暫停使用");
   }
-  if (/^\/(?:mobile|admin(?:\/(?:mobile|products|patrol|requests))?)$/.test(rel)) {
+  if (/^\/(?:mobile|admin(?:\/(?:mobile|products|patrol|requests|chat-simulator))?)$/.test(rel)) {
     res.writeHead(308, { Location: rel + "/" + url.search });
     return res.end();
   }

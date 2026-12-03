@@ -261,7 +261,7 @@ export function initLive() {
       a.href = v.url;
       a.target = "_blank";
       a.rel = "noopener";
-      a.innerHTML = `<span>N°${pad(i + 1)}</span><b></b><em></em><i aria-hidden="true">▶</i>`;
+      a.innerHTML = `<span>N°${pad(i + 1)}</span><b></b><em></em><i aria-hidden="true">觀看</i>`;
       $("b", a).textContent = v.title || "直播重溫";
       $("em", a).textContent = v.duration || "";
       a.classList.toggle("is-playing", v.url === playing);

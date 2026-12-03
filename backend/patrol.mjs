@@ -1,3 +1,5 @@
+import { patrolChats } from "./patrol-chats.mjs";
+import { keyPassages } from "../public/admin/patrol/message-importance.js";
 import { dailyTrend } from "./dashboard-trends.mjs";
 const channelNames = new Map([
   ["whatsapp", "WhatsApp"],
@@ -51,7 +53,7 @@ export function readPatrolImport(records, demo, official = false) {
   return records.map((item, i) => {
     try {
       if (!item || Array.isArray(item) || typeof item !== "object") throw new TypeError("需要記錄物件");
-      if (Object.keys(item).some(key => !importFields.has(key)))
+      if (Object.keys(item).some(key => !(official && key === "contactId") && !importFields.has(key)))
         throw new TypeError("包含未支援欄位，只可匯入私人通訊記錄");
       if (!channelNames.has(item.channel) || (official && item.channel !== "whatsapp"))
         throw new TypeError("私訊渠道無效");
@@ -70,6 +72,7 @@ export function readPatrolImport(records, demo, official = false) {
       const origin = official ? "whatsapp-api" : "import";
       return {
         id: recordId(item.channel, item.kind, externalId, origin), externalId, channel: item.channel, kind: item.kind,
+        ...(official && item.contactId ? {contactId:requiredText(item.contactId,240,"contactId")} : {}),
         contact, isPeer: item.isPeer, author, title, content, occurredAt, sourceType: "private_message", demo,
         source: official ? "WhatsApp 官方回調" : "商戶匯入",
       };
@@ -209,10 +212,29 @@ export function patrolFeed(all, params, demo, webhookConfigured) {
     if (kind === "all" || item.kind === kind) matches.push(item);
   }
   matches.sort((a, b) => b.occurredAt.localeCompare(a.occurredAt) || a.id.localeCompare(b.id));
-  const items = matches.slice(offset, offset + 30).map(item => ({
+  let rows = matches;
+  if (params.get("view") === "key-chats") {
+    const byId = new Map();
+    for (const thread of patrolChats(all).threads) {
+      for (const message of thread.messages) {
+        const parts = keyPassages(message);
+        if (!parts.length) continue;
+        const detail = {thread, message, preview:parts.map(part => part.text).join("")};
+        for (const id of message.sourceIds) byId.set(id,detail);
+      }
+    }
+    const grouped = new Map();
+    for (const item of matches) {
+      const detail = byId.get(item.id);
+      if (!detail || grouped.has(detail.thread.id)) continue;
+      grouped.set(detail.thread.id,{...item,contact:detail.thread.name,preview:detail.preview});
+    }
+    rows = [...grouped.values()];
+  }
+  const items = rows.slice(offset, offset + 30).map(item => ({
     ...item, saved: item.kind === "found" || savedOrigins.has(item.id) ||
       Boolean(item.mergedIds?.some(id => savedOrigins.has(id))),
   }));
-  return {items, total: matches.length, counts, channels, demo,
+  return {items, total: rows.length, counts, channels, demo,
     trend: dailyTrend(matches, "occurredAt", to ?? Math.max(Date.now(), from ?? 0), from)};
 }

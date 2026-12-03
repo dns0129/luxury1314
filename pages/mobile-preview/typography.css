@@ -30,3 +30,6 @@ body {
 :where(.product__price, .stock-prices dd, .metric strong, time) {
   font-variant-numeric: tabular-nums;
 }
+
+summary { list-style-type: none; }
+summary::-webkit-details-marker { display: none; }
