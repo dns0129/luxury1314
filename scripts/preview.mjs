@@ -13,5 +13,6 @@ Object.assign(process.env, {
   INVENTORY_DEMO: "1",
   PATROL_DEMO: "1",
   DEMO_INTAKE_PI: accountPreview ? "1" : "0",
+  SHOP_CATALOG: "1",
 });
 await import("../server.mjs");

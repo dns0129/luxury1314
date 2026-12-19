@@ -26,6 +26,8 @@ export function searchCatalog(catalog, query, limit = 8) {
   if (!text) return [];
   const skuHits = items.filter(item => item.sku && text.toUpperCase().includes(String(item.sku).toUpperCase()));
   if (skuHits.length) return skuHits.slice(0, limit);
+  const barcodeHits = items.filter(item => item.sku && /^\d{8,}$/.test(String(item.sku)) && text.includes(String(item.sku)));
+  if (barcodeHits.length) return barcodeHits.slice(0, limit);
 
   const words = tokens(text);
   if (!words.length) return [];

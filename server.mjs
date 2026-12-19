@@ -15,6 +15,7 @@ import {
   handoffsEnabled,
   initializeWorkspace,
   handleCustomerChat,
+  handleCsTest,
   handleAdmin,
   handleCatalog,
   handleRequests,
@@ -180,7 +181,7 @@ async function serveStatic(req, res) {
     res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" });
     return res.end("門市交班暫停使用");
   }
-  if (/^\/(?:mobile|admin(?:\/(?:mobile|products|patrol|requests|chat-simulator))?)$/.test(rel)) {
+  if (/^\/(?:mobile|cs-test|admin(?:\/(?:mobile|products|patrol|requests|chat-simulator))?)$/.test(rel)) {
     res.writeHead(308, { Location: rel + "/" + url.search });
     return res.end();
   }
@@ -220,6 +221,14 @@ http
         return await handleAdmin(req, res, url);
       if (req.method === "POST" && url.pathname === "/api/chat")
         return await handleChat(req, res);
+      if (url.pathname === "/api/cs-test" || url.pathname.startsWith("/api/cs-test/")) {
+        if (req.method === "POST" && rateLimited(req.socket.remoteAddress)) {
+          return json(res, 429, {
+            error: "你問得太快啦，休息一陣再試，或者直接 WhatsApp 我哋。",
+          });
+        }
+        return await handleCsTest(req, res, url);
+      }
       if (req.method === "GET" && url.pathname === "/api/live")
         return await handleLive(res);
       if (req.method === "GET" || req.method === "HEAD")

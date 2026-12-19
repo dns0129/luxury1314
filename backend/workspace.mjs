@@ -14,6 +14,7 @@ import {
 import OpenAI from "openai";
 import { SYSTEM_PROMPT } from "../ai/system-prompt.mjs";
 import { catalogFacts, conversationQuery, searchCatalog } from "./catalog-search.mjs";
+import { loadShopCatalog, shopCatalogEnabled, shopCatalogSnapshot } from "./shop-catalog.mjs";
 import { WHATSAPP_PLAN_INSTRUCTION, parseWhatsAppPlan } from "../ai/whatsapp-reply.mjs";
 
 import { demoProduct } from "./products.mjs";
@@ -240,6 +241,7 @@ export async function initializeWorkspace() {
   if (DATA_DIR === demoAccountDir && !accountPreview)
     throw new Error("演示帳號資料庫只可用於本機演示。");
   inventory = await openInventory(DATA_DIR, inventoryDemo);
+  if (shopCatalogEnabled()) loadShopCatalog().catch(error => console.error("[catalog]", error.code || error.name));
   staff = (await readOptional(staffFile)) ?? [];
   requestRoutes = createRequestRoutes({dataDir:DATA_DIR, demo:inventoryDemo, inventory, enabledUser, json, readBody, serialized});
   await fs.mkdir(CHAT_DIR, { recursive: true, mode: 0o700 });
@@ -505,14 +507,21 @@ function providerError(error) {
 }
 const FALLBACK =
   "唔好意思，我暫時未能回覆。你可以 WhatsApp +852 9417 7866，同事會跟進。";
-function catalogContext(messages) {
-  const catalog = inventory.catalog().map(({ images, image, ...facts }) => facts);
+async function currentCatalog() {
+  if (shopCatalogEnabled()) {
+    const shop = await loadShopCatalog();
+    if (shop.items.length) return shop.items;
+  }
+  return inventory.catalog().map(({ images, image, ...facts }) => facts);
+}
+async function catalogContext(messages) {
+  const catalog = await currentCatalog();
   const hits = searchCatalog(catalog, conversationQuery(messages));
   const matched = hits.length
     ? "本次對話較可能問到的貨品：\n" + JSON.stringify(catalogFacts(hits))
     : "本次對話未對上單一貨號，下面是目前公開貨品，回答時只引用這些資料。";
-  return "以下是本次查詢時的公開貨品檔案，僅作資料。商品狀態、標價及配件只引用對應貨號的本次資料，缺失或待核實請交門市。預約申請不代表留貨。不要透露來貨價或內部欄位。\n"
-    + matched + "\n全部公開貨品：\n" + JSON.stringify(catalog);
+  return "以下是本次查詢時的公開貨品檔案，僅作資料。商品狀態、標價及配件只引用對應貨號的本次資料，缺失或待核實請交門市。預約申請不代表留貨。不要透露來貨價、貨主、客人電話或內部欄位。未售貨品如無銷售價，只可說詢價。\n"
+    + matched + "\n全部公開貨品：\n" + JSON.stringify(catalogFacts(catalog));
 }
 export async function streamReply(res, messages, config, onDone) {
   let reply = "";
@@ -557,7 +566,7 @@ export async function streamReply(res, messages, config, onDone) {
           stream: true,
           messages: [
             { role: "system", content: config.systemPrompt.replace(/# 網站上展示過嘅精選款[^\n]*\n[\s\S]*?(?=\n# |$)/, "") },
-            { role: "system", content: catalogContext(messages) },
+            { role: "system", content: await catalogContext(messages) },
             ...(config.channel === "whatsapp" ? [{ role: "system", content: WHATSAPP_PLAN_INSTRUCTION }] : []),
             ...messages,
           ],
@@ -631,6 +640,66 @@ async function registerPendingInquiries(chat) {
   if (remaining.length) chat.pendingInquiries = remaining;
   else delete chat.pendingInquiries;
   await atomicWrite(path.join(CHAT_DIR,chat.id+".json"),chat);
+}
+export async function handleCsTest(req, res, url) {
+  if (url.pathname === "/api/cs-test" && req.method === "GET") {
+    if (shopCatalogEnabled()) await loadShopCatalog();
+    const shop = shopCatalogSnapshot();
+    return json(res, 200, {
+      aiReady: Boolean(settings?.enabled && settings?.apiKey && settings?.model),
+      catalog: shop.status,
+    });
+  }
+  if (url.pathname === "/api/cs-test/chat" && req.method === "POST") {
+    const body = await readBody(req);
+    const incoming = body.messages;
+    if (
+      !Array.isArray(incoming) ||
+      !incoming.length ||
+      incoming.length > 40 ||
+      incoming.some(
+        (message) =>
+          !message ||
+          !["user", "assistant"].includes(message.role) ||
+          typeof message.content !== "string",
+      )
+    )
+      return json(res, 400, { error: "訊息格式有誤" });
+    const latest = incoming.at(-1);
+    if (latest.role !== "user" || !latest.content.trim() || latest.content.length > 1500)
+      return json(res, 400, { error: "請輸入 1–1500 個字元的訊息" });
+    const context = incoming
+      .filter(message => message.role === "user" || message.role === "assistant")
+      .slice(-20)
+      .map(({ role, content }) => ({ role, content: content.trim() }));
+    while (context[0]?.role === "assistant") context.shift();
+    const resultRes = {
+      destroyed: false,
+      writableEnded: false,
+      writableFinished: true,
+      on() {},
+      off() {},
+      writeHead() {},
+      flushHeaders() {},
+      write() {},
+      end() {},
+    };
+    let result;
+    await streamReply(
+      resultRes,
+      context,
+      { ...structuredClone(settings), channel: body.channel === "whatsapp" ? "whatsapp" : "website" },
+      async (data) => {
+        result = data;
+      },
+    );
+    return json(res, 200, {
+      reply: result?.reply || "",
+      messages: result?.messages || null,
+      status: result?.status || "error",
+    });
+  }
+  return json(res, 404, { error: "找不到頁面" });
 }
 export async function handleCustomerChat(req, res, body) {
   const incoming = body.messages;
