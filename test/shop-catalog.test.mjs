@@ -49,4 +49,5 @@ test("MCP inventory stays searchable by barcode and hides internal IDs", () => {
   assert.equal(items[0].sku, "2250430000752");
   assert.equal(JSON.stringify(items).includes("MCP-"), false);
   assert.equal(JSON.stringify(catalogFacts([{ sku: "MCP-1024", brand: "Hermès", name: "Mini Halzan", price: "詢價", status: "待核實" }])).includes("MCP-"), false);
+  assert.equal(catalogFacts([{ sku: "2250430000752", brand: "Hermès", name: "Mini Halzan", price: "詢價", status: "未售" }])[0].sku, "");
 });

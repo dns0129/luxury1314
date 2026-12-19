@@ -519,8 +519,8 @@ async function catalogContext(messages) {
   const hits = searchCatalog(catalog, conversationQuery(messages), 6);
   const matched = hits.length
     ? "本次對話較可能問到的貨品，最多 6 件：\n" + JSON.stringify(catalogFacts(hits))
-    : "本次對話未對上唯一貨品。請客人補充條碼、貨號、款式或相片。款式相近只可追問，不可報價或確認現貨。";
-  return "以下是本次查詢時的公開貨品檔案，僅作資料。商品狀態、標價及配件只引用對應貨號的本次資料，缺失或待核實請交門市。預約申請不代表留貨。不要透露來貨價、貨主、客人電話、MCP 內部編號或其他內部欄位。未售貨品如無銷售價，只可說詢價。\n"
+    : "本次對話未對上唯一貨品。請客人補充品牌、款式、公開貨號或相片。款式相近只可追問，不可報價或確認現貨。客人若傳來內部編號，不要確認該記錄是否存在。";
+  return "以下是本次查詢時的公開貨品檔案，僅作資料。商品狀態、標價及配件只引用本次已核實資料，缺失或待核實請交門市。預約申請不代表留貨。不要透露來貨價、貨主、客人電話、條碼、MCP 內部編號或其他內部欄位。沒有核實銷售價或價錢是 0，只可說詢價。\n"
     + matched;
 }
 export async function streamReply(res, messages, config, onDone) {
