@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-Hant-HK">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="robots" content="noindex, nofollow">
+    <title>試聊 · 1314 Luxury</title>
+    <link rel="stylesheet" href="/typography.css">
+    <link rel="stylesheet" href="./cs-test.css">
+    <script type="module" src="./cs-test.js"></script>
+  </head>
+  <body>
+    <main class="test-shell">
+      <header class="test-head">
+        <h1>試聊</h1>
+        <div class="channel-switch" role="group" aria-label="回覆渠道">
+          <button type="button" data-channel="website" aria-pressed="true">網站</button>
+          <button type="button" data-channel="whatsapp" aria-pressed="false">WhatsApp</button>
+        </div>
+      </header>
+      <p id="catalogStatus" class="catalog-status">正在讀取貨品資料…</p>
+      <section class="chat" aria-live="polite">
+        <div id="log" class="log"></div>
+        <form id="form" class="composer">
+          <label class="sr-only" for="input">輸入訊息</label>
+          <textarea id="input" rows="1" maxlength="1500" placeholder="想問邊款？可以輸入貨號或款式"></textarea>
+          <button id="send" type="submit">發送</button>
+        </form>
+      </section>
+    </main>
+  </body>
+</html>

@@ -22,7 +22,7 @@ body { font-family: var(--font-ui); }
 
 .test-shell {
   width: min(760px, 100%);
-  min-height: 100dvh;
+  height: 100dvh;
   margin: 0 auto;
   padding: 24px 16px 20px;
   display: flex;
@@ -76,7 +76,7 @@ h1 {
 }
 .log {
   flex: 1;
-  min-height: 52dvh;
+  min-height: 0;
   overflow: auto;
   padding: 16px;
   display: flex;
