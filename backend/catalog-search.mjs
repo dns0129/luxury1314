@@ -47,7 +47,8 @@ export function searchCatalog(catalog, query, limit = 8) {
 
 export function catalogFacts(items) {
   return items.map(({ sku, brand, name, details, condition, accessories, price, status }) => ({
-    sku, brand, name, details, condition, accessories, price, status,
+    sku: /^MCP-\d{1,9}$/i.test(String(sku || "")) ? "" : sku,
+    brand, name, details, condition, accessories, price, status,
   }));
 }
 

@@ -36,6 +36,7 @@ async function loadStatus() {
     const catalog = data.catalog || {};
     const parts = [];
     if (catalog.hkOk) parts.push("香港官網公開貨品 " + catalog.hkCount + " 件");
+    if (catalog.mcpOk) parts.push("店內庫存 " + catalog.mcpCount + " 件");
     if (catalog.sheetOk) parts.push("未售庫存 " + catalog.unsoldCount + " 件");
     if (catalog.sheetOk) parts.push("有銷售價 " + catalog.pricedCount + " 件");
     if (!data.aiReady) parts.push("AI 尚未接上，送出後會看到未能回覆的提示");

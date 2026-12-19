@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { hkItemsToCatalog, mergeCatalogs, parseCsv, unsoldRowsToCatalog } from "../backend/shop-catalog.mjs";
-import { searchCatalog } from "../backend/catalog-search.mjs";
+import { hkItemsToCatalog, mcpRecordsToCatalog, mergeCatalogs, parseCsv, unsoldRowsToCatalog } from "../backend/shop-catalog.mjs";
+import { catalogFacts, searchCatalog } from "../backend/catalog-search.mjs";
 
 test("unsold sheet keeps barcode, item and selling price only", () => {
   const rows = parseCsv(
@@ -38,4 +38,15 @@ test("Hong Kong website catalog stays public and searchable by barcode", () => {
   assert.equal(catalog.length, 2);
   assert.equal(searchCatalog(catalog, "2250430000752 有冇貨")[0].sku, "2250430000752");
   assert.equal(searchCatalog(catalog, "H-001 幾錢")[0].price, "HK$19,500");
+});
+
+test("MCP inventory stays searchable by barcode and hides internal IDs", () => {
+  const items = mcpRecordsToCatalog([
+    { sku: "MCP-1024", brand: "Hermès", name: "Mini Halzan", details: "2250430000752 · 黑銀", condition: "", accessories: "", price: "詢價", status: "待核實", cost: 20000 },
+    { sku: "H-001", brand: "Hermès", name: "Mini Evelyne", price: "HK$19,500", status: "在售" },
+  ]);
+  assert.equal(items.length, 1);
+  assert.equal(items[0].sku, "2250430000752");
+  assert.equal(JSON.stringify(items).includes("MCP-"), false);
+  assert.equal(JSON.stringify(catalogFacts([{ sku: "MCP-1024", brand: "Hermès", name: "Mini Halzan", price: "詢價", status: "待核實" }])).includes("MCP-"), false);
 });

@@ -1,4 +1,7 @@
 import { execFile } from "node:child_process";
+import { existsSync } from "node:fs";
+import path from "node:path";
+import { DatabaseSync } from "node:sqlite";
 import { promisify } from "node:util";
 
 const execFileAsync = promisify(execFile);
@@ -18,9 +21,11 @@ function emptyStatus() {
   return {
     hkCount: 0,
     unsoldCount: 0,
+    mcpCount: 0,
     pricedCount: 0,
     hkOk: false,
     sheetOk: false,
+    mcpOk: false,
     updatedAt: null,
     error: null,
   };
@@ -126,9 +131,51 @@ export function hkItemsToCatalog(payload) {
     }));
 }
 
-export function mergeCatalogs(hkItems, unsoldItems) {
-  const seen = new Set(hkItems.map(item => item.sku).filter(Boolean));
-  return [...hkItems, ...unsoldItems.filter(item => !item.sku || !seen.has(item.sku))];
+export function mergeCatalogs(...groups) {
+  const seen = new Set();
+  const items = [];
+  for (const group of groups) {
+    for (const item of group) {
+      const key = item.sku || item.name;
+      if (key && seen.has(key)) continue;
+      if (key) seen.add(key);
+      items.push(item);
+    }
+  }
+  return items;
+}
+
+export function mcpRecordsToCatalog(records) {
+  return (Array.isArray(records) ? records : [])
+    .filter(item => /^MCP-\d{1,9}$/i.test(String(item?.sku || "")))
+    .map(item => {
+      const barcode = String(item.barcode || item.barCode || item.details || "").match(/\d{8,}/)?.[0] || "";
+      return {
+        sku: barcode,
+        brand: publicBrand(item.brand),
+        name: publicName(item.name),
+        details: String(item.details || "").trim(),
+        condition: String(item.condition || "").trim(),
+        accessories: String(item.accessories || "").trim(),
+        price: publicPrice(item.price),
+        status: String(item.status || "待核實").trim() || "待核實",
+      };
+    })
+    .filter(item => item.name || item.sku);
+}
+
+function loadLocalMcpCatalog() {
+  const dataDir = process.env.SHOP_DATA_DIR || process.env.DATA_DIR;
+  if (!dataDir) return [];
+  const filename = path.join(dataDir, "products.sqlite");
+  if (!existsSync(filename)) return [];
+  const db = new DatabaseSync(filename, { readOnly: true });
+  try {
+    const records = db.prepare("SELECT record FROM inventory").all().map(row => JSON.parse(row.record));
+    return mcpRecordsToCatalog(records);
+  } finally {
+    db.close();
+  }
 }
 
 async function readText(url, fetchImpl) {
@@ -148,6 +195,14 @@ async function refresh(fetchImpl = fetch) {
   const status = emptyStatus();
   let hkItems = [];
   let unsoldItems = [];
+  let mcpItems = [];
+  try {
+    mcpItems = loadLocalMcpCatalog();
+    status.mcpOk = mcpItems.length > 0;
+    status.mcpCount = mcpItems.length;
+  } catch (error) {
+    status.error = "店內庫存暫時讀不到";
+  }
   try {
     hkItems = hkItemsToCatalog(JSON.parse(await readText(HK_CATALOG_URL, fetchImpl)));
     status.hkOk = true;
@@ -163,7 +218,7 @@ async function refresh(fetchImpl = fetch) {
   } catch (error) {
     status.error = status.error ? status.error + "；未售庫存暫時讀不到" : "未售庫存暫時讀不到";
   }
-  const items = mergeCatalogs(hkItems, unsoldItems);
+  const items = mergeCatalogs(hkItems, mcpItems, unsoldItems);
   status.updatedAt = new Date().toISOString();
   cache = { at: Date.now(), items, status };
   return cache;
