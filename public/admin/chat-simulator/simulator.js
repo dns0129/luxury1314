@@ -1,5 +1,5 @@
 import {createWhatsAppDock} from "../whatsapp-dock.js";
-import { scenarios, demoReply } from "./dialogue.js";
+import { scenarios, demoReply, demoWhatsAppPlan } from "./dialogue.js";
 import { wechatContacts, whatsappContacts } from "./contacts.js";
 import { isOwner } from "../mobile/navigation.js";
 
@@ -106,7 +106,18 @@ function turnElement(message, previous, fresh = false) {
   const meta = element("div", "turn-meta");
   if (!user) meta.append(element("span", "", { sample: "示例", demo: "情境模擬", live: "門店 AI" }[message.source]));
   meta.append(time);
-  stack.append(element("div", "sim-bubble", message.content), meta);
+  if (message.quote) {
+    const quote = element("div", "sim-quote", message.quote);
+    stack.append(quote);
+  }
+  if (message.sticker) {
+    const sticker = element("div", "sim-sticker");
+    sticker.setAttribute("aria-label", "表情包 " + message.sticker);
+    sticker.textContent = ({ thanks: "😊", wait: "🙏", ok: "👍", love: "✨", sorry: "🙇" })[message.sticker] || "😊";
+    stack.append(sticker, meta);
+  } else {
+    stack.append(element("div", "sim-bubble", message.content), meta);
+  }
   row.append(face, stack);
   if (platformOf(channel) !== "whatsapp" && previous && message.time - previous.time >= 5 * 60000) {
     const segment = document.createDocumentFragment();
@@ -166,8 +177,8 @@ function selectChannel(next) {
   scrollToLatest();
 }
 
-function addTurn(target, role, content) {
-  const message = { role, content, time: new Date(), source: threads[target].mode };
+function addTurn(target, role, content, extra = {}) {
+  const message = { role, content, time: new Date(), source: threads[target].mode, ...extra };
   threads[target].messages.push(message);
   if (platformOf(target) === platformOf(channel)) renderContacts();
   if (target === channel) {
@@ -183,14 +194,24 @@ async function liveReply(target, messages) {
   context[0].content = `（${platform} · ${contactFor(target).name} 模擬私訊，顧客是 ${sceneFor(target).customer}。請在這段聊天內簡短回覆，貨況、報價和預約須由門市確認。）\n` + context[0].content;
   const response = await fetch("/api/admin/debug", {
     method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ messages: context }),
+    body: JSON.stringify({ messages: context, channel: platformOf(target) === "whatsapp" ? "whatsapp" : "wechat" }),
   });
   if (response.status === 401) { window.staffSignIn(); throw new Error("請重新登入工作台。"); }
   const result = await response.json();
   if (!response.ok || result.status !== "completed" || !result.reply?.trim()) {
     throw new Error("門店 AI 暫時無法回覆，可重試或改用情境模擬。");
   }
-  return result.reply.trim();
+  if (platformOf(target) === "whatsapp" && Array.isArray(result.messages) && result.messages.length) return result.messages;
+  return [{ type: "text", text: result.reply.trim() }];
+}
+
+async function sendPlan(target, plan) {
+  const latestUser = threads[target].messages.filter(message => message.role === "user").at(-1)?.content || "";
+  for (const [index, item] of plan.entries()) {
+    if (index) await new Promise(resolve => setTimeout(resolve, 520));
+    if (item.type === "sticker") addTurn(target, "assistant", ({ thanks: "😊", wait: "🙏", ok: "👍", love: "✨", sorry: "🙇" })[item.sticker] || "😊", { sticker: item.sticker });
+    else addTurn(target, "assistant", item.text, item.quote ? { quote: latestUser } : {});
+  }
 }
 
 async function reply(target) {
@@ -201,13 +222,13 @@ async function reply(target) {
   updateControls();
   scrollToLatest();
   try {
-    let content;
-    if (thread.mode === "live") content = await liveReply(target, thread.messages);
+    let plan;
+    if (thread.mode === "live") plan = await liveReply(target, thread.messages);
     else {
       if (platformOf(target) === "whatsapp") await new Promise(resolve => setTimeout(resolve, 650));
-      content = demoReply(thread.messages);
+      plan = platformOf(target) === "whatsapp" ? demoWhatsAppPlan(thread.messages) : [{ type: "text", text: demoReply(thread.messages) }];
     }
-    addTurn(target, "assistant", content);
+    await sendPlan(target, plan);
   } catch (error) {
     thread.error = error instanceof TypeError ? "連線中斷，可重試或改用情境模擬。" : error.message;
   } finally {

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { demoReply, scenarios } from "../public/admin/chat-simulator/dialogue.js";
+import { demoReply, demoWhatsAppPlan, scenarios } from "../public/admin/chat-simulator/dialogue.js";
 
 const ask = (history, content) => demoReply([...history, { role: "user", content }]);
 
@@ -23,4 +23,14 @@ test("follow-ups take the latest customer's model and language across both chann
   assert.match(ask(scenarios.wechat.initial, "Do you have the box?"), /box.*Mini Evelyne/);
   assert.match(ask(scenarios.wechat.initial, "可以寄到上海吗，运费多少钱？"), /运费/);
   assert.match(ask(scenarios.whatsapp.initial, "謝謝"), /唔使客氣/);
+});
+
+test("WhatsApp demo replies quote, split on sentences and can send a sticker", () => {
+  const price = demoWhatsAppPlan([...scenarios.whatsapp.initial, { role: "user", content: "Kelly 28 幾錢？" }]);
+  assert.equal(price[0].quote, true);
+  assert.ok(price.filter(item => item.type === "text").length >= 2);
+  assert.equal(price.at(-1).sticker, "ok");
+  assert.doesNotMatch(price.map(item => item.text || "").join(""), /貨\n號|con\nfirm/);
+  const thanks = demoWhatsAppPlan([...scenarios.whatsapp.initial, { role: "user", content: "謝謝" }]);
+  assert.equal(thanks.at(-1).sticker, "thanks");
 });
