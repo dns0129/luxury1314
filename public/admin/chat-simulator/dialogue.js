@@ -118,6 +118,25 @@ function replyFor(topic, language, model) {
   return replies[topic][{ hk: 0, zh: 1, en: 2 }[language]];
 }
 
+function splitWhatsAppText(text) {
+  const sentences = String(text || "").split(/(?<=[。！？!?])/).map(part => part.trim()).filter(Boolean);
+  if (sentences.length >= 2) return sentences.slice(0, 3);
+  return [String(text || "").trim()].filter(Boolean);
+}
+
+export function demoWhatsAppPlan(messages) {
+  const latest = messages.filter(message => message.role === "user").at(-1)?.content.trim() || "";
+  const parts = splitWhatsAppText(demoReply(messages));
+  const messagesOut = parts.map((part, index) => ({
+    type: "text",
+    text: part,
+    quote: index === 0 && /[?？]|price|how much|Kelly|幾錢|有冇/i.test(latest),
+  }));
+  if (/thank|多謝|唔該|謝謝|谢谢/i.test(latest)) messagesOut.push({ type: "sticker", sticker: "thanks" });
+  else if (/price|how much|幾錢|available|有冇/i.test(latest)) messagesOut.push({ type: "sticker", sticker: "ok" });
+  return messagesOut;
+}
+
 export function demoReply(messages) {
   const customerTurns = messages.filter(message => message.role === "user").reverse();
   const latest = customerTurns[0]?.content.trim() || "";

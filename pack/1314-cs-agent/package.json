@@ -1,0 +1,16 @@
+{
+  "name": "1314-cs-agent",
+  "private": true,
+  "type": "module",
+  "description": "1314 Luxury 客服智能體與獨立試聊頁",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.mjs",
+    "test": "node --test test/*.mjs"
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "dependencies": {
+    "openai": "^7.53.0"
+  }
+}

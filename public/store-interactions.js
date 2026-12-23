@@ -29,7 +29,7 @@ export function initConcierge({ mobile = false, greetingDelay = 0 } = {}) {
 
   const GREETING = pagesPreview
     ? "想睇手袋，定係查詢寄賣？"
-    : "你好，我係 1314 小助手。有咩想問？";
+    : "你好，我係 1314 門市顧問。想睇邊款手袋？😊";
   let history = [];
   let conversationId = null;
   let busy = false;
